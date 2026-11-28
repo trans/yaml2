@@ -83,10 +83,13 @@ All public. Read this before presenting: it bears on the ask and on part 2's nam
   GitHub means the string. The rest: `NO` as a key, `1E-12`-style floats,
   timestamps, `<<`. docker-compose's `22:22` reads as 1342 in 1.1.
 - Implementations disagree on syntax: libyaml accepts 15 of the test suite's
-  94 invalid cases, in five kinds (2026-10-18). In practice this hardly
+  94 invalid cases, in five kinds (2026-10-18). Recounted 2026-11-28 on the suite at `da267a5`:
+  libyaml 0.2.5 accepts 16 of the 94 cases, in 15 test IDs, so "15 of 94" mixed IDs and cases. In practice this hardly
   shows: no real file PyYAML read was rejected by strict Oyl, across 10,553
   files.
-- Version directives aren't portable: go-yaml v2 rejects `%YAML 1.2`
+- Version directives aren't portable: go-yaml v2 and v3 reject `%YAML 1.2` (both run 2026-11-28,
+  v2.4.0 and v3.0.1; v2 also keeps the last of a repeated key, which only v3 refuses, and keeps the
+  merged value after a late `<<`, as Psych does)
   (upgrade-design.md, decision 3), so a directive can't be the way a file
   says which reading it wants.
 - Dates have no standard 1.2 spelling: the 1.2.0 change list dropped

@@ -82,6 +82,14 @@ sense in crushing every minutiae now. Just so long as it works well in general."
 tag `v1.0.0-beta.1`, after the quotes option, a read of both specs for contradictions left by the
 changes of 2026-11-27 and 28, the headers (both say "Draft 1, 2026-11-07"; part 2 has a WORK IN
 PROGRESS banner), and Oyl NG passing it. Then the covering notes.
+**β2, 2026-11-28: `v1.0.0-beta.2` on main `dc2c227`, tagged; not pushed** (the push was refused by
+the permission check, and the user was asked). A last read for the core team found 12 problems, all
+checked and wording only, so the tests are β1's: go-yaml v3 alone refuses repeated keys; v2 and v3
+both refuse `%YAML 1.2`; the 1024 limit was on block keys too; v3, not go-yaml, keeps the local value
+after a late `<<`; 1.2's grammar is its own BNF; libyaml 16 of 94; a later `<<:` line wins, the
+reverse of 1.1's `<<: [*a, *b]`; part 1, section 5's wording; section 6.1's prose gets the tab and the
+flow indicators; names less U+FEFF; Core Schema also needs `.nan`; the README says YES's `!json`
+reads JSON. Covering notes match (short letter 998 words). The user approved all twelve and the push.
 **β1 tagged and pushed, 2026-11-28: `v1.0.0-beta.1` on main `d2cb12f`.** @oylng's figures, from its
 working tree against `37c1353` (the tests of `a7f2a1e`), in `mail/received/20261128-075257Z-@oylng--the-engine-against-a7f2a1e-all-pass-889cd14b.md`:
 part 1, 393 of 393; part 2, 1,026 pass, 0 fail, the same 25 skipped; 78 spec examples; 2,012 cases
