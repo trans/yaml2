@@ -1,6 +1,6 @@
 # A proposal for YAML 2.0: the language
 
-*Draft 1, β1, 2026-11-28*
+*Draft 1, β2, 2026-11-28*
 
 This is a proposal to the YAML core team, not the YAML specification. "YAML" and
 its version numbers are theirs. Part 2 is [YAML Easy Schema (YES)](yaml-easy-schema.md). Section 14
@@ -12,8 +12,8 @@ YAML's central problem is that the same bytes can give different data, depending
 which parser reads them. `country: no` is `false` to PyYAML and Psych, and `"no"` to go-yaml v3.
 Merge isn't in YAML 1.2, but 55 of 369 public GitLab files use it, and with `<<` after a local key,
 PyYAML and go-yaml v3 keep the local value while Psych keeps the merged one. PyYAML and Psych keep
-the last of a repeated key, and go-yaml refuses it: 64 of 4,163 public files repeat one, 51 with
-different values. libyaml accepts 15 of yaml-test-suite's 94 invalid cases. None of these
+the last of a repeated key, and go-yaml v3 refuses it: 64 of 4,163 public files repeat one, 51 with
+different values. libyaml 0.2.5 accepts 16 of yaml-test-suite's 94 invalid cases. None of these
 differences is reported, so when one program checks a file and another acts on it, each is a way
 past the check.
 
@@ -209,7 +209,7 @@ second
 
 `--- !name` says what a document is meant to be. A name is letters and digits in any
 script, and `.`, `_`, `-` and `/`, so `--- !配置` is a name. The characters beyond ASCII
-are the ones XML 1.0 allows in a name (section 12): a short list of ranges, which needs
+are the ones XML 1.0 allows in a name, less U+FEFF (section 12): a short list of ranges, which needs
 no Unicode tables and leaves out spaces and bidirectional controls. It keeps U+200C and
 U+200D, which can't be seen, because Persian and some Indic words need them.
 
@@ -335,9 +335,9 @@ characters can be written.
 
 In a stream marked `quotes` or `json` (section 4.1), a scalar value is also plain or not, and that
 is data. `42` is plain, and `"42"` and `'42'` are the same value, not plain, so a schema can read
-`42` as a number and keep `"42"` as a string (part 2, section 4.1). Only a plain scalar (section
-6.1) is plain, and so is a key or item with no value and an empty document, while a quoted or block
-scalar isn't. So `f:` and `f: ""` differ there. A document's keys are compared by their text
+`42` as a number and keep `"42"` as a string (part 2, section 4.1). A plain scalar (section 6.1)
+is plain, and so is a value left out, as in `f:` or a `-` alone, and an empty document. A quoted or
+block scalar isn't. So `f:` and `f: ""` differ there. A document's keys are compared by their text
 alone (section 7.4), so a key is neither.
 
 ```yaml
@@ -363,13 +363,14 @@ Every scalar except a block scalar is one line.
 ### 6.1 Plain
 
 A plain scalar ends at the end of the line, at a `#` after a space or tab, or at a `:`
-followed by a space or the end of the line. In a flow collection it also ends at any
+followed by a space, a tab or the end of the line. In a flow collection it also ends at any
 of `, [ ] { }`, and at a `:` followed by one of them. Spaces after it aren't part of
 the value. Spaces inside it are.
 
 It can't start with any of `, [ ] { } # & * | > ' "`. Each of those has a meaning of its
 own, except `&`, which is refused so that a 1.x anchor fails loudly. `-`, `?` and `:`
-can't start it if a space or the end of the line follows.
+can't start it if a space, a tab or the end of the line follows, or in a flow collection one of
+`, [ ] { }`.
 
 `%`, `@` and `` ` `` are ordinary characters, except that `%` as the first character of a line
 is reserved for directives.
@@ -873,7 +874,9 @@ lines come before any other key, and there can be several, with one reference ea
 A parser builds the mapping from the top. Each merged key is added at the end, or, if
 it is already there, replaces the value in place. Each written key does the same. Two
 written keys that are the same are still refused: only a merged key can be replaced.
-So merged keys always come before local ones. A merge is shallow.
+So merged keys always come before local ones. A merge is shallow. With several `<<:` lines, a later
+one replaces what an earlier one merged, the reverse of 1.1's `<<: [*a, *b]`, where the earlier
+mapping wins: that form converts to `<<: *b`, then `<<: *a`.
 
 ```yaml
 --- &
@@ -1139,7 +1142,8 @@ flow collection, where `a, b` can't be plain, it refuses.
 
 ## 12. Grammar
 
-The notation is W3C EBNF, as in YAML 1.2. `(n)` is a number passed down, `indent(n)` is
+The notation is W3C EBNF, as in the XML spec, with a few additions; YAML 1.2 uses a
+parameterized BNF of its own. `(n)` is a number passed down, `indent(n)` is
 exactly `n` spaces, and `A - B` is A but not B. `[> x]` means x must follow, and is not
 consumed, `[!> x]` means it must not, and `[< x]` means x must come before. `EOF` is
 the end of the stream.
@@ -1297,7 +1301,7 @@ the samples grew over time. "Stop here" counts the files whose first refusal is 
 | Escapes JSON doesn't have | Under 0.5% of 4,026 files, and it keeps one set of escapes | 15 of 4,651 files stop here |
 | Tolerated duplicate keys, which are always refused | Parsers disagree on them | 58 of 4,651 files stop here |
 | Bare documents after `...`, and any YAML after a final `...` | `...` now ends the YAML unless a marker follows, so Markdown can follow front matter (section 4.4) | libyaml already refuses a bare document there |
-| The 1024-character limit on keys | It only bounded lookahead for flow keys, and a 2.0 key is one line | None |
+| The 1024-character limit on keys | It bounded the lookahead for implicit keys, block and flow, and a 2.0 key is one line | None |
 | The bans on starting a plain scalar with `%`, `@` or `` ` ``, and with `!` in a table | Inherited, and they forced quotes on 1,530 values starting with `%` alone | `%` as a line's first character stays reserved for directives. `!` stays refused outside the table, so a leftover tag fails loudly |
 
 Added:
@@ -1401,7 +1405,7 @@ A whole object graph, cycles included, is a job for a language's own format, suc
 - Where `<<:` goes. This draft requires it before any other key, and that is the
   proposed rule, but it may be stricter than it needs to be. A rule saying what `<<:`
   means in each place could allow it anywhere. The case for first: parsers disagree on a
-  late `<<` today, with PyYAML and go-yaml keeping the local value and Psych the merged
+  late `<<` today, with PyYAML and go-yaml v3 keeping the local value and Psych the merged
   one, and 276 of the 299 uses measured already come first. Allowing it elsewhere later
   breaks no file.
 - The characters of a name. YAML 1.2 tags take URI characters. This draft takes fewer

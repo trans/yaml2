@@ -1,6 +1,6 @@
 # A proposal for YAML 2.0: YAML Easy Schema (YES)
 
-*Draft 1, β1, 2026-11-28*
+*Draft 1, β2, 2026-11-28*
 
 This is part 2 of a proposal to the YAML core team, not a YAML specification. Part 1 is
 [the language](yaml-2.0.md). This part is less settled than part 1, and its rules may still change.
@@ -1743,7 +1743,8 @@ more alternatives. A plain scalar holding ` | ` outside a type's parentheses is 
 - **Patterns on dates.** These take none, because a pattern can't say which digits are the month, as
   in `11/07/2026`.
 - **Bases.** Section 4.5 reads base 10 only. Hex and octal would need a way to say which base a
-  pattern means, and with those and `.inf`, a schema could state 1.2's Core Schema.
+  pattern means. With those, `.inf` and `.nan`, and a way to deliver a value that isn't finite
+  (section 4.4), a schema could state 1.2's Core Schema.
 - **Patterns.** I-Regexp is proposed. An alternative worth weighing makes every character literal
   except what sits in brackets, so `v{0-9}.{0-9}` needs no escapes, and `{{` is a literal brace.
   With brackets outside ASCII, such as `⦃0-9⦄`, a pattern could also sit in a flow collection,

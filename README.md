@@ -52,8 +52,9 @@ job:
 - **JSON is a subset** once `%YAML 2.0` and `---` are on top, apart from repeated keys, a lone CR
   between tokens, a tab before the value or on a line after it, and a lone surrogate escape. Its
   numbers, `true`, `false` and `null` are text until a schema types them. Under `%YAML 2.0`, a schema
-  reads `1` and `"1"` the same way. With `%YAML 2.0 json` on top instead, a JSON file reads as a JSON
-  parser reads it, which gave `json.loads`'s result on all 1,015 SchemaStore files measured.
+  reads `1` and `"1"` the same way. With `%YAML 2.0 json` on top instead, YES's standard `!json` reads
+  a JSON file as a JSON parser does, which gave `json.loads`'s result on all 1,015 SchemaStore files
+  measured.
 - **A schema is a shadow of the data**, and it is optional. Its base form is the data's keys and
   structure with a type where each value would be. Table definitions, recursion and the key globs
   `!*` and `!**` compress that form.
@@ -70,9 +71,9 @@ from 1.2, and section 13.1 what they cost.
 
 ## Status
 
-- **The language:** Draft 1, β1, is in [`spec/yaml-2.0.md`](spec/yaml-2.0.md). Section 14 lists
+- **The language:** Draft 1, β2, is in [`spec/yaml-2.0.md`](spec/yaml-2.0.md). Section 14 lists
   what is still open.
-- **YAML Easy Schema (YES), part 2:** Draft 1, β1, is in
+- **YAML Easy Schema (YES), part 2:** Draft 1, β2, is in
   [`spec/yaml-easy-schema.md`](spec/yaml-easy-schema.md). It is less settled than part 1, and its rules
   may still change. Section 15 lists what is open.
 - **Test suite:** part 1's is in [`suite/`](suite/), 393 tests in yaml-test-suite's format, the draft's
