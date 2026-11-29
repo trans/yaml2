@@ -90,7 +90,14 @@ and 2,046 schema cases agreeing with the checkers. Of its four readings the user
 program's empty string is written `""`; in main `e182b31`, not pushed or tagged, part 2 at 1,071.
 The other two the agent answered from the text: a tab may be plain; a value that must be quoted is
 judged per value, not per type. The checker's leak fix is caught by a mutant in `named()`, not in
-`kind()`, which matters only for the typed count. Part 1: 59 examples and 383 tests pass (the 20 word tests gone, 10 new, 34 trees with
+`kind()`, which matters only for the typed count. **@oylng against `e182b31` (mail 4a75ce9a):** 383 of
+383, 1,046 of 1,071 with 25 skipped, 2,052 of 2,052 schema cases agree, fuzz clean; reading 4 now per
+value in the engine, counting a different named type as reading differently (an application can bind
+the name). **Open, the user's:** under `!any`, does the plain mark count (a tool refuses `x: a, b` into
+flow, and part 2's typed events show `=VAL "` for what `!any` or nothing types; the agent's
+recommendation) or not (the tool quotes, as the engine does now)? And whether to tag `e182b31` or its
+successor `v1.0.0-beta.4` and push. Asked 2026-11-29; the user declined the question dialog, so it was
+put again as text. Part 1: 59 examples and 383 tests pass (the 20 word tests gone, 10 new, 34 trees with
 `=VAL "`). Part 2: 78 examples and 1,020 edge cases; its suite 1,066, emitter marks agree. JSON
 measured again: `--- !json` 1,015 of 1,015 and 93 of 95; the schema with `!int` and kin 565 and 92.
 The user on tools, 2026-11-28: "if it has to be quoted, then you quote it. if you can't quote b/c it
