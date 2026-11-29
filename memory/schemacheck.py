@@ -92,7 +92,8 @@ READDEC = r'[-+]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][-+]?[0-9]+)?'
 DATE = r'([0-9]{4})-([0-9]{2})-([0-9]{2})'
 DATETIME = DATE + r'[Tt]([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.([0-9]+))?(?:[Zz]|([-+])([0-9]{2}):([0-9]{2}))'
 # Section 4.8: what this parser holds of a date, as (fraction digits, second 60, year 0000). None holds
-# them all, since it delivers the text. A test sets Python's (6, False, False) or JavaScript's (3, False, True).
+# them all, since it delivers the text. A test sets Python's (6, False, False), JavaScript's (3, False, True),
+# or that of a parser that holds nanoseconds, as Go's, Rust's and Java's times do, (9, True, True).
 DATEHOLD = None
 # Section 12: the entries an application binds, as a suite harness does, with code that only notes its
 # name and gives back what it was given; and the names noted, in the order the code ran.
@@ -1370,7 +1371,8 @@ if __name__ == '__main__':
     for tp, v, kw in badsP:
         try: one(tp, v, **kw); prec += 1; print('NOT REFUSED', tp, v, kw)
         except REFUSED: pass
-    # A parser that holds what Python's datetime does, then JavaScript's Date, then one that holds no fraction.
+    # A parser that holds what Python's datetime does, then JavaScript's Date, then one that holds no fraction,
+    # then one that holds nanoseconds, a second 60 and the year 0000.
     C = {'cut': True}
     holds = [((6, False, False), [('!datetime', T + '.123456Z', T + '.123456Z', {}), ('{!|: [!datetime, !str]}', T + 'x', T + 'x', {}), ('!datetime', T + '.1234567Z', T + '.123456Z', C),
                                   ('!datetime', '1999-12-31T23:59:59.9999999Z', '1999-12-31T23:59:59.999999Z', C), ('{!|: [!datetime, !str]}', T + '.1234567+05:30', T + '.123456+05:30', C),
@@ -1380,7 +1382,10 @@ if __name__ == '__main__':
              ((3, False, True), [('!date', '0000-01-01', '0000-01-01', {}), ('!datetime', T + '.98765Z', T + '.987Z', C), ('!datetime', T + '.123Z', T + '.123Z', {})],
               [('!datetime', T + '.1234Z', {}), ('{!|: [!datetime, !str]}', '2016-12-31T23:59:60Z', {}), ('!datetime', '2016-12-31T23:59:60.12345Z', C)]),
              ((0, True, True), [('!datetime', T + '.9Z', T + 'Z', C), ('!datetime', '2016-12-31T23:59:60.5Z', '2016-12-31T23:59:60Z', C), ('!datetime', T + 'Z', T + 'Z', {})],
-              [('!datetime', T + '.9Z', {}), ('{!|: [!datetime, !str]}', T + '.0Z', {})])]
+              [('!datetime', T + '.9Z', {}), ('{!|: [!datetime, !str]}', T + '.0Z', {})]),
+             ((9, True, True), [('!datetime', T + '.123456789Z', T + '.123456789Z', {}), ('!datetime', '2016-12-31T23:59:60.123456789Z', '2016-12-31T23:59:60.123456789Z', {}),
+                                ('!datetime', T + '.1234567891Z', T + '.123456789Z', C), ('!datetime', '1999-12-31T23:59:59.9999999999Z', '1999-12-31T23:59:59.999999999Z', C)],
+              [('!datetime', T + '.1234567891Z', {}), ('!datetime', T + '.123456789012Z', {}), ('{!|: [!datetime, !str]}', T + '.1234567891Z', {})])]
     nholds = 0
     for hold, oks, nos in holds:
         DATEHOLD = hold

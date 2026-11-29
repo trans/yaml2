@@ -121,8 +121,15 @@ reading that under `!any` a program's string with no mark is written as with no 
 push"): `7d2fd8e` with the specs' headers and the README's status lines marked β4; `suite/` unchanged.
 **Oyl NG `v0.5.0` released against `v1.0.0-beta.4`, 2026-11-29** (engine `790521a`; mail 7b847522):
 CI on gcc and clang, plain and under ASan + UBSan, 383 of 383 and 1,048 of 1,073 with none failing
-and 25 skipped; release fuzzing clean. In the README in main `57d0967`, not pushed; the covering
-notes updated too. Part 1: 59 examples and 383 tests pass (the 20 word tests gone, 10 new, 34 trees with
+and 25 skipped; release fuzzing clean. In the README in main `57d0967`, pushed 2026-11-29; the covering
+notes updated too. **Tests for a parser that holds 9 digits (2026-11-29, the user: "sure"):** no test had `holds: 9`, so
+Oyl NG's own limit (9 digits, a second `60`, the year `0000`) went untested; its 25 skips are all for
+parsers that hold 0, 3 or 6, and M8HN's 12 digits. The checker's `holds` list has a `(9, True, True)`
+group: 9 digits and a leap second with 9 accepted; 10 and 12 refused, under `{!|: [!datetime, !str]}`
+too; with the cut, 10 digits give 9 and `1999-12-31T23:59:59.9999999999Z` stays in 1999. Edge cases
+1,034; part 2's suite 1,080 (5RGP, 6FFW, 8SVA, 9M77, GEZ7, H2VJ, SVM2) in main `342d64d`, not pushed
+or tagged. The emitter check writes the 4 new typed ones back the same (530 of 535; the other 5 as
+before). Sent to @oylng to run. Part 1: 59 examples and 383 tests pass (the 20 word tests gone, 10 new, 34 trees with
 `=VAL "`). Part 2: 78 examples and 1,020 edge cases; its suite 1,066, emitter marks agree. JSON
 measured again: `--- !json` 1,015 of 1,015 and 93 of 95; the schema with `!int` and kin 565 and 92.
 The user on tools, 2026-11-28: "if it has to be quoted, then you quote it. if you can't quote b/c it
