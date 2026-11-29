@@ -94,8 +94,8 @@ Spellings offered: A `--- & quotes` (recommended), B `!json.int` and kin, C a wr
 (a name can't be the key, since a name key is a type key). The draft's own choices: each type reads
 quotes as its definition says, so `!json` counts quotes everywhere; only `json` among standard names
 stamps; the β2 rules for which types care, a value left out, keys and the emitter carry over.
-**β2, 2026-11-28: `v1.0.0-beta.2` on main `dc2c227`, tagged; not pushed** (the push was refused by
-the permission check, and the user was asked). A last read for the core team found 12 problems, all
+**β2, 2026-11-28: `v1.0.0-beta.2` on main `dc2c227`, tagged and pushed** (with the user's
+approval, once in manual mode; auto mode's permission check had refused it). @oylng told. A last read for the core team found 12 problems, all
 checked and wording only, so the tests are β1's: go-yaml v3 alone refuses repeated keys; v2 and v3
 both refuse `%YAML 1.2`; the 1024 limit was on block keys too; v3, not go-yaml, keeps the local value
 after a late `<<`; 1.2's grammar is its own BNF; libyaml 16 of 94; a later `<<:` line wins, the
