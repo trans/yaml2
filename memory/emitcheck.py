@@ -13,11 +13,10 @@ that text, else double-quoted; every other scalar in its standard spelling (a fl
 says), null as `null`, and a boolean or null under words as the first word of its list (section
 4.1). No text kept from the reading is used. It reads the result back with the same
 schema. Quotes don't count for a type (section 4.1), so quoting a string never changes what it reads
-back as, and whatever comes back different is refused. In a stream marked `quotes` or `json`, the
-document is written under the input's first line, as a harness asks the emitter for the input's word.
-There every string is double-quoted, which is where section 13 has it quote a string that plain would
-read as another type, and gives the same result; a word is the first in its list that can be plain,
-an empty word a value left out.
+back as, except under a `plain.` type. So a string that comes back as something else, or that the
+reading refuses, is written again double-quoted, which is where section 13 has it quote a string that
+plain would read as another type; a string that still comes back different is refused. Under a
+`plain.` type a word is the first in its list that can be plain, an empty word a value left out.
 
 With `bind`, each bound name's value is the application's object, and it must come back through the
 same name. A bound name's code gives back what it was given, unless the test has `writes`, which gives
@@ -38,15 +37,15 @@ class Tag:
     def __init__(s, kind, text): s.kind, s.text = kind, text
     def __repr__(s): return f'!{s.kind} {s.text}'
 class Word:
-    """A boolean or null typed under words (section 4.1): its value, and its type's words in order. An
-    emitter writes the first, or in a marked stream the first that can be plain (section 13). Reading it
-    back gives the same, so it compares by value."""
-    def __init__(s, v, words): s.v, s.words, s.word = v, words, words[0]
+    """A boolean or null typed under words (section 4.1): its value, its type's words in order, and
+    whether the type is a `plain.` one. An emitter writes the first, or under a `plain.` type the first
+    that can be plain (section 13). Reading it back gives the same, so it compares by value."""
+    def __init__(s, v, words, plain): s.v, s.words, s.word, s.plain = v, words, words[0], plain
     def __repr__(s): return f'{s.v!r} as {s.word!r}'
 scalar0 = Schema.scalar
 def scalar(s, name, lim, v, path):
-    out = scalar0(s, name, lim, v, path)
-    if name in ('true', 'false', 'null') and lim and isinstance(lim[1], ns['Words']): return Word(out, lim[1].order)
+    out = scalar0(s, name, lim, v, path); name, plain = ns['base'](name)
+    if name in ('true', 'false', 'null') and lim and isinstance(lim[1], ns['Words']): return Word(out, lim[1].order, plain)
     if name in ('date', 'datetime', 'binary'): return Tag(name, out)
     if name == 'bigint': return Tag(name, str(out))
     if name == 'decimal': return Tag(name, ns['canon'](str(v)) if lim and lim[1] else str(v))
@@ -137,26 +136,32 @@ def dq(t):
         else: out.append(c)
     return '"' + ''.join(out) + '"'
 
-MARKED = [False]  # The document is in a stream marked `quotes` or `json` (part 1, section 4.1).
-def text(v):
+QUOTE = set()  # The paths of strings written quoted though plain would do (section 13).
+def text(v, path):
     if isinstance(v, Word):
-        if MARKED[0]:
+        if v.plain:
             # Section 13: the first word that can be plain where it goes, an empty one as a value left
             # out. If none can, it is written quoted, which reads back as a string, so it is refused.
             return next((w for w in v.words if w == '' or plain_ok(w)), dq(v.word))
         return v.word if plain_ok(v.word) else dq(v.word)
     if isinstance(v, Spelled): return v if plain_ok(v) else dq(v)
-    # In a marked stream a string is quoted, so no type for numbers, booleans or null takes it (section 13).
-    if isinstance(v, str) and not isinstance(v, Tag): return dq(v) if MARKED[0] else v if plain_ok(v) else dq(v)
+    # Section 13: quoted where plain would read as another type, so no `plain.` type takes it.
+    if isinstance(v, str) and not isinstance(v, Tag): return dq(v) if path in QUOTE or not plain_ok(v) else v
     return spelling(v)
-def block(v, ind):
+def strings(v, path=()):
+    """The path of each string in what the emitter is given, by the text a refusal names it with."""
+    if isinstance(v, dict): return {k: p for x, y in v.items() for k, p in strings(y, path + (x,)).items()}
+    if isinstance(v, list): return {k: p for i, y in enumerate(v) for k, p in strings(y, path + (i,)).items()}
+    if isinstance(v, str) and not isinstance(v, (Tag, Spelled)): return {'/' + '/'.join(map(str, path)): path}
+    return {}
+def block(v, ind, path=()):
     """Lines for v at indent ind; or one inline text, for a scalar or an empty collection."""
     pad = ' ' * ind
     if isinstance(v, dict) and v:
         lines = []
         for k, x in v.items():
             kt = k if plain_ok(k) else dq(k)
-            b = block(x, ind + 2)
+            b = block(x, ind + 2, path + (k,))
             if b == '': lines.append(f'{pad}{kt}:')
             elif isinstance(b, str): lines.append(f'{pad}{kt}: {b}')
             else: lines.append(f'{pad}{kt}:'); lines += b
@@ -164,14 +169,14 @@ def block(v, ind):
     if isinstance(v, list) and v:
         lines = []
         for i, x in enumerate(v):
-            b = block(x, ind + 2)
+            b = block(x, ind + 2, path + (i,))
             if b == '': lines.append(f'{pad}-')
             elif isinstance(b, str): lines.append(f'{pad}- {b}')
             else: lines.append(f'{pad}- {b[0][ind + 2:]}'); lines += b[1:]
         return lines
     if isinstance(v, dict): return '{}'
     if isinstance(v, list): return '[]'
-    return text(v)
+    return text(v, path)
 
 MARK = re.compile(r'(---|\.\.\.)(?=[ \t\r\n]|$)')
 def chunks(stream):
@@ -221,11 +226,18 @@ def check(t, un):
     assert len(slots) == len(docs), (t['name'], len(slots), len(docs))
     results = []
     for n, ((name, _), v) in enumerate(zip(docs, vals)):
-        before = ''.join(c[1] for c in cs[:slots[n]] if c[0] != 'doc'); W = written(v); MARKED[0] = bool(rd.marks[n])
-        out = before + emit_doc(name, W)
-        try: got = typed(out, app, store, limit, cut)[0]
-        except REFUSED as e: results.append(('refused', str(e), out)); continue
-        d = []; diff(v, got, (), d)
+        before = ''.join(c[1] for c in cs[:slots[n]] if c[0] != 'doc'); W = written(v); QUOTE.clear(); ss = strings(W)
+        while True:
+            # Section 13: a string that comes back different, or that the reading refuses, is quoted, once.
+            out = before + emit_doc(name, W); err = None; d = []
+            try: got = typed(out, app, store, limit, cut)[0]
+            except REFUSED as e: err = e
+            if err is None: diff(v, got, (), d)
+            todo = ({ss.get(str(err).split(': ')[0])} if err is not None else
+                    {p for k, p in d if k == 'scalar' and p in ss.values()}) - QUOTE - {None}
+            if not todo: break
+            QUOTE.update(todo)
+        if err is not None: results.append(('refused', str(err), out)); continue
         if not d: results.append(('ok', 'written', out))
         else: results.append(('refused', '; '.join(f'{"/" + "/".join(map(str, p))} {at(v, p)!r} came back {at(got, p)!r}' if k == 'scalar' else
                                                    f'{"/" + "/".join(map(str, p))} {at(v, p)!r} came back {at(got, p)!r}, not through its name' if k == 'name' else f'shape at {p}' for k, p in d), out))

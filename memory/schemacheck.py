@@ -58,10 +58,14 @@ def canon(t):
     return ('-' if m[1] == '-' else '') + (m[2].lstrip('0') or '0') + ('.' + m[3] if m[3] else '') + (m[4] or '')
 
 STD = {'str', 'int', 'bigint', 'float', 'decimal', 'bool', 'true', 'false', 'null', 'any', 'date', 'datetime', 'binary', 'json'}
-# Section 4.1: in a stream marked `quotes` or `json`, these match plain scalars only.
-PLAINONLY = ('int', 'bigint', 'float', 'decimal', 'bool', 'true', 'false', 'null')
-# Section 10: the standard name `json`, and section 3's default under `%YAML 2.0 json`.
-JSONSRC = '%YAML 2.0\n--- &\njson: {!|: [!null(null), !bool, !int, !float, !str, {!*: !json}, [!json, ...]]}\n'
+# Section 4.1: `!plain.T` is the standard scalar type T, matching a plain value only.
+PLAINABLE = ('str', 'int', 'bigint', 'float', 'decimal', 'bool', 'true', 'false', 'null', 'date', 'datetime', 'binary')
+def base(name):
+    """(T, True) for `plain.T`, else (name, False)."""
+    if name.startswith('plain.') and name[6:] in PLAINABLE: return name[6:], True
+    return name, False
+# Section 10: the built-in `json`, written out from `plain.` types, which `--- !json` stamps with (section 3).
+JSONSRC = '%YAML 2.0\n--- &\njson: {!|: [!plain.null(null), !plain.bool, !plain.int, !plain.float, !str, {!*: !json}, [!json, ...]]}\n'
 _JSON = []
 def jsontable():
     if not _JSON: _JSON.append(read(JSONSRC).table)
@@ -415,7 +419,6 @@ class Schema:
         # and `types` the reader of the schema's own text, whose entries a schema holds to full (section 11).
         s.types, s.typefull, s.gave = types, 0, {}
         s.places, s.fulls, s.quiet = {}, {}, 0
-        s.marked = False  # Section 4.1: the document is in a stream marked `quotes` or `json`.
         if root not in table: raise SchemaError(f'no entry {root}')
         s.root = s.get(root); s.walk(s.root)
         s.top = ('name', root, None, '!' + root)  # The root is typed through its entry's name.
@@ -430,7 +433,7 @@ class Schema:
             if t[1] not in s.fulls: s.fulls[t[1]] = s.full(s.get(t[1]))
             return 1 + s.fulls[t[1]]
         if t[0] == 'name' and t[2] is not None:
-            a = t[2] if isinstance(t[2], tuple) else limit(t[2], t[1], t[3])
+            a = t[2] if isinstance(t[2], tuple) else limit(t[2], base(t[1])[0], t[3])
             return a[1].count if a[1] else 1
         if t[0] == 'lit': return 1
         if t[0] == 'map':
@@ -467,7 +470,7 @@ class Schema:
             if 'json' in done: return []
             done.add('json')
             return s.named(jsontype(), seen, done)
-        if t[1] not in STD: raise SchemaError(f'unknown type !{t[1]}')
+        if t[1] not in STD and not base(t[1])[1]: raise SchemaError(f'unknown type !{t[1]}')
         return [(t, seen)]
     def alts(s, t):
         m = s.memo.get(id(t))
@@ -475,7 +478,7 @@ class Schema:
             a, ways = [], []
             for x, way in s.named(t):
                 if x[0] == 'name' and x[2] is not None and not isinstance(x[2], tuple):
-                    x = ('name', x[1], limit(x[2], x[1], x[3]), x[3])
+                    x = ('name', x[1], limit(x[2], base(x[1])[0], x[3]), x[3])
                 a.append(x); ways.append(way)
             s.ceiling(a)
             m = s.memo[id(t)] = (t, a, ways)
@@ -521,11 +524,13 @@ class Schema:
                     if x[3][2]: s.place(x[3][2])
                     if x[3][2] and any(y[0] not in ('lit', 'name') for y in s.alts(x[3][2])): raise SchemaError('a `!**` takes a scalar type, or a mapping of rules')
     def keytype(s, kt):
-        """Section 7: a key is a scalar (part 1, section 7.4), so a type key takes a type a scalar can fit."""
-        if any(y[0] not in ('lit', 'name') for y in s.alts(kt)): raise SchemaError('a type key takes a scalar type, since a key is a scalar')
-    def check(s, v, mark=''):
+        """Section 7: a key is a scalar (part 1, section 7.4), so a type key takes a type a scalar can fit.
+        A key is never plain or not, so a `plain.` type there, through a name or in a union, is refused."""
+        a = s.alts(kt)
+        if any(y[0] not in ('lit', 'name') for y in a): raise SchemaError('a type key takes a scalar type, since a key is a scalar')
+        if any(y[0] == 'name' and base(y[1])[1] for y in a): raise SchemaError('a type key takes no plain. type, since a key is never plain or not')
+    def check(s, v):
         s.count, s.done = 0, {}  # Section 11: typed counts the document being typed.
-        s.marked = bool(mark)
         return s.conv(s.top, v, '')
     def own(s, v):
         """A node's own size, as held counts it: 1, a scalar's bytes, or a mapping's keys, and 1 for each
@@ -651,11 +656,11 @@ class Schema:
                 else: out[str(k)] = s.under(k, y, path, scope)
         return out
     def scalar(s, name, lim, v, path):
+        name, plain = base(name)
         if name == 'any': return strip(v)
         if not isinstance(v, str): raise Bad(path, f'expected {name}')
-        # Section 4.1: in a marked stream, the types for numbers, booleans and null take plain scalars only.
-        # A key comes here as a str, so a type key takes any key (section 7).
-        if s.marked and name in PLAINONLY and isinstance(v, Quoted): raise Bad(path, f'not plain, so not {name}')
+        # Section 4.1: a `plain.` type matches a plain value only: not quoted, not a block (part 1, section 5).
+        if plain and isinstance(v, Quoted): raise Bad(path, f'not plain, so not plain.{name}')
         t = str(v); out = None; pat = lim[1] if lim else None
         def outside(n):
             if lim and lim[2]:
@@ -716,7 +721,6 @@ def published(name, store, cut, limit=LIMIT, keep=False):
     marks = re.findall(r'^(?:---|\.\.\.)(?=[ \t\n]|$).*', text, re.M)
     if r.docs or not r.table or len(marks) != 1 or not marks[0].startswith('--- &'):
         raise SchemaError(f'{name}: a published schema is one table and nothing else')
-    if r.word: raise SchemaError(f'{name}: a published schema starts with %YAML 2.0 alone')
     # Section 3.1: the root is the entry named like the file.
     if root not in r.table: raise SchemaError(f'{name}: the file has no entry {root}')
     return Schema(r.table, root, cut, limit, keep, r if keep and HOLDTYPES else None)
@@ -731,17 +735,17 @@ def typed(stream, app=None, store=None, limit=LIMIT, cut=False, keep=False):
     # Section 3: a schema from outside the stream is a stream too, read under part 1's limit.
     if app is not None: ra = read(app[0], limit, keep=keep)
     own = None if app is None else Schema(ra.table, app[1], cut, limit, kept, ra if hold else None)
-    for (name, v), (table, obj), mark in zip(r.docs, getattr(r, 'snaps', []), r.marks):
+    for (name, v), (table, obj) in zip(r.docs, getattr(r, 'snaps', [])):
         if obj is not live: reached, live = {}, obj
         for k, e in reached.items():
             if table.get(k) is not e: raise SchemaError(f'{k} was replaced after a type reached it')
         if name and '/' not in name and name in table:
-            sc = Schema(table, name, cut, limit, kept, r if hold else None); out.append(sc.check(v, mark))
+            sc = Schema(table, name, cut, limit, kept, r if hold else None); out.append(sc.check(v))
             reached.update((k, table[k]) for k in sc.reached)
-        elif store is not None and name and PUB.fullmatch(name): out.append(published(name, store, cut, limit, kept).check(v, mark))
-        elif own: out.append(own.check(v, mark))
-        # Section 3: under `%YAML 2.0 json`, a document that would stay strings is read with `!json`.
-        elif mark == 'json': out.append(Schema(jsontable(), 'json', cut, limit, kept).check(v, mark))
+        elif store is not None and name and PUB.fullmatch(name): out.append(published(name, store, cut, limit, kept).check(v))
+        # Section 3: `--- !json` stamps with the built-in, where the table has no entry `json`.
+        elif name == 'json': out.append(Schema(jsontable(), 'json', cut, limit, kept).check(v))
+        elif own: out.append(own.check(v))
         else: out.append(strip(v))
     if r.docs and r.table is live:
         for k, e in reached.items():
@@ -1391,70 +1395,77 @@ if __name__ == '__main__':
         except REFUSED as e: prec += 1; print('SCHEMA REFUSED', sP, e)
     prec_n = len(goodsP) + len(badsP) + nholds + len(schemasP) + len(loadsP)
     f += prec; third_n += prec_n
-    # Section 4.1: in a stream marked `quotes` or `json`, the types for numbers, booleans and null take plain
-    # scalars only, and the rest take any scalar. Keys never count. Each `%YAML 2.0` line's word holds up to the next.
-    Q2, J2 = '%YAML 2.0 quotes\n', '%YAML 2.0 json\n'
-    U2 = '--- &\nn: {!|: [!int, !str]}\n'
-    marked = [(Q2 + '--- &\nport: {!|: [!int, !str]}\nports: [!port, ...]\n--- !ports\n- 8080\n- "8080"\n', None, [[8080, '8080']]),
-              ('%YAML 2.0\n--- &\nport: {!|: [!int, !str]}\nports: [!port, ...]\n--- !ports\n- 8080\n- "8080"\n', None, [[8080, 8080]]),
-              (Q2 + U2 + "--- !n\n'1'\n", None, ['1']), (Q2 + U2 + '--- !n\n|-\n  1\n', None, ['1']), (Q2 + U2 + '--- !n\n1\n', None, [1]),
-              (Q2 + '--- &\nu: {!|: [!float, !bool, !null, !str]}\nm: {!*: !u}\n--- !m\na: "1.5"\nb: "true"\nc: "null"\nd: ""\ne:\nf: 1.5\ng: true\nh: null\n', None,
+    # Section 4.1: `!plain.T` is T matching a plain value only: not quoted, not a block. A value left out is
+    # plain. Every other type takes a value however it is written, and keys never count (section 7).
+    U2 = '--- &\nn: {!|: [!plain.int, !str]}\n'
+    plains = [('--- &\nport: {!|: [!plain.int, !str]}\nports: [!port, ...]\n--- !ports\n- 8080\n- "8080"\n', None, [[8080, '8080']]),
+              ('--- &\nport: {!|: [!int, !str]}\nports: [!port, ...]\n--- !ports\n- 8080\n- "8080"\n', None, [[8080, 8080]]),
+              (U2 + "--- !n\n'1'\n", None, ['1']), (U2 + '--- !n\n|-\n  1\n', None, ['1']), (U2 + '--- !n\n1\n', None, [1]),
+              ('--- &\nu: {!|: [!plain.float, !plain.bool, !plain.null, !str]}\nm: {!*: !u}\n--- !m\na: "1.5"\nb: "true"\nc: "null"\nd: ""\ne:\nf: 1.5\ng: true\nh: null\n', None,
                [{'a': '1.5', 'b': 'true', 'c': 'null', 'd': '', 'e': None, 'f': 1.5, 'g': True, 'h': None}]),
-              (Q2 + '--- &\nz: !null\n--- !z\n', None, [None]),
-              (Q2 + '--- &\nd: {!|: [!date, !str]}\ns: [!d, ...]\n--- !s\n- "2001-02-03"\n- 2001-02-03\n', None, [['2001-02-03', '2001-02-03']]),
-              (Q2 + '--- &\nx: !binary\n--- !x\n"aGk="\n', None, ['aGk=']),
-              (Q2 + '--- &\nm:\n  !int: !str\n--- !m\n"1": a\n2: b\n', None, [{'1': 'a', '2': 'b'}]),
-              (Q2 + '--- &\nm:\n  a: !int\n--- !m\n"a": 1\n', None, [{'a': 1}]),
-              (Q2 + '--- &\nw: {!|: [!true(yes|on), !false(no|off), !str]}\nm: {!*: !w}\n--- !m\na: yes\nb: "yes"\nc: \'off\'\n', None, [{'a': True, 'b': 'yes', 'c': 'off'}]),
-              (Q2 + '--- &\nz: {!|: [!null(~|), !str]}\nm: {!*: !z}\n--- !m\na: ~\nb: "~"\nc:\nd: ""\n', None, [{'a': None, 'b': '~', 'c': None, 'd': ''}]),
-              (Q2 + '--- &\nq:\n  !|:\n    - !int(/[-+][0-9]+/)\n    - !str\nm: {!*: !q}\n--- !m\na: +5\nb: "+5"\n', None, [{'a': 5, 'b': '+5'}]),
-              (Q2 + '--- &\nlit: {!|: [on, !str]}\n--- !lit\n"on"\n', None, ['on']),
-              (Q2 + '--- &\nz: {!|: [!null(|~), !str]}\nm: {!*: !z}\n--- !m\na:\nb: ~\nc: ""\n', None, [{'a': None, 'b': None, 'c': ''}]),
-              (Q2 + '--- &\nb: {!|: [!true(#t|yes), !str]}\nm: {!*: !b}\n--- !m\na: yes\nb: "#t"\n', None, [{'a': True, 'b': '#t'}]),
-              ('%YAML 2.0\n--- &\nb: {!|: [!true(#t|yes), !str]}\nm: {!*: !b}\n--- !m\na: yes\nb: "#t"\n', None, [{'a': True, 'b': True}]),
-              (Q2 + '--- &\nx: "80"\nn: {!|: [!int, !str]}\nm:\n  p: !n\n--- !m\np: *x\n', None, [{'p': '80'}]),
-              (Q2 + '--- &\nbase: {a: "1", b: 2}\nt: {!*: {!|: [!int, !str]}}\n--- !t\n<<: *base\n', None, [{'a': '1', 'b': 2}]),
-              ('%YAML 2.0\n' + U2 + '--- !n\n"1"\n...\n' + Q2 + U2 + '--- !n\n"1"\n...\n%YAML 2.0\n' + U2 + '--- !n\n"1"\n', None, [1, '1', 1]),
-              (Q2 + U2 + '--- !n\n"1"\n...\n---\n"1"\n', None, ['1', '1']),
-              (Q2 + U2 + '--- !n\n"1"\n--- !n\n1\n', None, ['1', 1]),
-              (Q2 + '---\n{"a": 1, "b": "1"}\n', None, [{'a': '1', 'b': '1'}]),
-              (Q2 + '---\nx: "1"\n', ('--- &\nr:\n  x: {!|: [!int, !str]}\n', 'r'), [{'x': '1'}]),
-              ('%YAML 2.0\n---\nx: "1"\n', ('%YAML 2.0 quotes\n--- &\nr:\n  x: {!|: [!int, !str]}\n', 'r'), [{'x': 1}])]
-    markednot = [Q2 + '--- &\nn: !int\n--- !n\n"3"\n', Q2 + "--- &\nn: !int\n--- !n\n'3'\n", Q2 + '--- &\nn: !int\n--- !n\n|-\n  3\n',
-                 Q2 + '--- &\nb: !bool\n--- !b\n"true"\n', Q2 + '--- &\nz: !null\n--- !z\n""\n', Q2 + '--- &\nz: !null\n--- !z\n"null"\n',
-                 Q2 + '--- &\nf: !float\n--- !f\n"1.5"\n', Q2 + '--- &\nd: !decimal\n--- !d\n"1.5"\n', Q2 + '--- &\nb: !bigint\n--- !b\n"1"\n',
-                 Q2 + '--- &\nt: !true(yes)\n--- !t\n"yes"\n', Q2 + '--- &\nt: !false\n--- !t\n\'false\'\n', Q2 + '--- &\nz: !null(~|)\n--- !z\n""\n',
-                 Q2 + '--- &\nb: !true(#t)\n--- !b\n"#t"\n', Q2 + '--- &\nq: !int(/[-+][0-9]+/)\n--- !q\n"+5"\n',
-                 Q2 + '--- &\nx: "80"\nm:\n  p: !int\n--- !m\np: *x\n', Q2 + '--- &\nn: [!int, ...]\n--- !n\n[1, "2"]\n',
-                 '%YAML 2.0\n---\na: 1\n...\n%YAML 2.0 quote\n---\nb: 2\n', '%YAML 2.0 Quotes\n---\na\n', '%YAML 2.0  json\n---\na\n', '%YAML 2.0 json quotes\n---\na\n']
-    # Section 3: under `%YAML 2.0 json`, a document that would stay strings is read with the standard `!json`;
-    # an application's schema, or a stamp the table has, still applies. Section 10: `json` is a standard name.
-    jsons = [(J2 + '---\n{"port": 8080, "id": "8080", "debug": null, "note": ""}\n', None, [{'port': 8080, 'id': '8080', 'debug': None, 'note': ''}]),
-             (J2 + '---\n{"a": "1", "b": "null", "c": 1, "d": null, "e": "true", "f": true, "g": 1.5, "h": "1.5", "i": [1, "1", {}], "j": {"k": []}}\n', None,
+              ('--- &\nz: !plain.null\n--- !z\n', None, [None]),
+              ('--- &\nd: {!|: [!date, !str]}\ns: [!d, ...]\n--- !s\n- "2001-02-03"\n- 2001-02-03\n', None, [['2001-02-03', '2001-02-03']]),
+              ('--- &\nd: !plain.date\n--- !d\n2001-02-03\n', None, ['2001-02-03']),
+              ('--- &\nx: !binary\n--- !x\n"aGk="\n', None, ['aGk=']),
+              ('--- &\ns: !plain.str(1..3)\n--- !s\nabc\n', None, ['abc']),
+              ('--- &\nn: !plain.bigint\nd: !plain.decimal(3:1)\nm: {a: !n, b: !d}\n--- !m\na: 12345678901234567890\nb: 1.5\n', None, [{'a': 12345678901234567890, 'b': Decimal('1.5')}]),
+              ('--- &\nm:\n  !int: !str\n--- !m\n"1": a\n2: b\n', None, [{'1': 'a', '2': 'b'}]),
+              ('--- &\nm:\n  a: !plain.int\n--- !m\n"a": 1\n', None, [{'a': 1}]),
+              ('--- &\nw: {!|: [!plain.true(yes|on), !plain.false(no|off), !str]}\nm: {!*: !w}\n--- !m\na: yes\nb: "yes"\nc: \'off\'\n', None, [{'a': True, 'b': 'yes', 'c': 'off'}]),
+              ('--- &\nz: {!|: [!plain.null(~|), !str]}\nm: {!*: !z}\n--- !m\na: ~\nb: "~"\nc:\nd: ""\n', None, [{'a': None, 'b': '~', 'c': None, 'd': ''}]),
+              ('--- &\nq:\n  !|:\n    - !plain.int(/[-+][0-9]+/)\n    - !str\nm: {!*: !q}\n--- !m\na: +5\nb: "+5"\n', None, [{'a': 5, 'b': '+5'}]),
+              ('--- &\nlit: {!|: [on, !str]}\n--- !lit\n"on"\n', None, ['on']),
+              ('--- &\nz: {!|: [!plain.null(|~), !str]}\nm: {!*: !z}\n--- !m\na:\nb: ~\nc: ""\n', None, [{'a': None, 'b': None, 'c': ''}]),
+              ('--- &\nb: {!|: [!plain.true(#t|yes), !str]}\nm: {!*: !b}\n--- !m\na: yes\nb: "#t"\n', None, [{'a': True, 'b': '#t'}]),
+              ('--- &\nb: {!|: [!true(#t|yes), !str]}\nm: {!*: !b}\n--- !m\na: yes\nb: "#t"\n', None, [{'a': True, 'b': True}]),
+              ('--- &\nx: "80"\nn: {!|: [!plain.int, !str]}\nm:\n  p: !n\n--- !m\np: *x\n', None, [{'p': '80'}]),
+              ('--- &\nbase: {a: "1", b: 2}\nt: {!*: {!|: [!plain.int, !str]}}\n--- !t\n<<: *base\n', None, [{'a': '1', 'b': 2}]),
+              (U2 + '--- !n\n"1"\n--- !n\n1\n', None, ['1', 1]),
+              ('---\nx: "1"\n', ('--- &\nr:\n  x: {!|: [!plain.int, !str]}\n', 'r'), [{'x': '1'}]),
+              ('---\nx: 1\n', ('--- &\nr:\n  x: {!|: [!plain.int, !str]}\n', 'r'), [{'x': 1}]),
+              ('---\nx: "1"\n', ('--- &\nr:\n  x: {!|: [!int, !str]}\n', 'r'), [{'x': 1}]),
+              ('--- &\nplain.int: !str\nm: {a: !plain.int}\n--- !m\na: "1"\n', None, [{'a': '1'}])]
+    plainsnot = ['--- &\nn: !plain.int\n--- !n\n"3"\n', "--- &\nn: !plain.int\n--- !n\n'3'\n", '--- &\nn: !plain.int\n--- !n\n|-\n  3\n',
+                 '--- &\nb: !plain.bool\n--- !b\n"true"\n', '--- &\nz: !plain.null\n--- !z\n""\n', '--- &\nz: !plain.null\n--- !z\n"null"\n',
+                 '--- &\nf: !plain.float\n--- !f\n"1.5"\n', '--- &\nd: !plain.decimal\n--- !d\n"1.5"\n', '--- &\nb: !plain.bigint\n--- !b\n"1"\n',
+                 '--- &\nt: !plain.true(yes)\n--- !t\n"yes"\n', '--- &\nt: !plain.false\n--- !t\n\'false\'\n', '--- &\nz: !plain.null(~|)\n--- !z\n""\n',
+                 '--- &\nb: !plain.true(#t)\n--- !b\n"#t"\n', '--- &\nq: !plain.int(/[-+][0-9]+/)\n--- !q\n"+5"\n',
+                 '--- &\nx: "80"\nm:\n  p: !plain.int\n--- !m\np: *x\n', '--- &\nn: [!plain.int, ...]\n--- !n\n[1, "2"]\n',
+                 '--- &\ns: !plain.str\n--- !s\n"a"\n', '--- &\nd: !plain.date\n--- !d\n"2001-02-03"\n', '--- &\nd: !plain.datetime\n--- !d\n|-\n  2001-02-03T04:05:06Z\n',
+                 '--- &\nb: !plain.binary\n--- !b\n"aGk="\n', '--- &\ns: !plain.str(1..3)\n--- !s\nabcd\n',
+                 '%YAML 2.0 quotes\n---\na\n', '%YAML 2.0 json\n---\na\n']
+    # Section 3: `--- !json` stamps a document with the built-in `!json`, unless the table has an entry `json`;
+    # as a stamp it wins over an application's schema. Section 10: `!json` is written out from `plain.` types,
+    # so it keeps a quoted string a string wherever it is used.
+    jsons = [('--- !json\n{"port": 8080, "id": "8080", "debug": null, "note": ""}\n', None, [{'port': 8080, 'id': '8080', 'debug': None, 'note': ''}]),
+             ('--- !json\n{"a": "1", "b": "null", "c": 1, "d": null, "e": "true", "f": true, "g": 1.5, "h": "1.5", "i": [1, "1", {}], "j": {"k": []}}\n', None,
               [{'a': '1', 'b': 'null', 'c': 1, 'd': None, 'e': 'true', 'f': True, 'g': 1.5, 'h': '1.5', 'i': [1, '1', {}], 'j': {'k': []}}]),
-             (J2 + '---\n"1"\n--- \n1\n---\n[]\n', None, ['1', 1, []]),
-             (J2 + '---\na: 1\nb: x\nc:\n', None, [{'a': 1, 'b': 'x', 'c': ''}]),
-             (J2 + '--- !nothere\n[1, "1"]\n', None, [[1, '1']]),
-             (J2 + '--- &\nn: [!int, ...]\n--- !n\n[1, 2]\n---\n[1, "2"]\n', None, [[1, 2], [1, '2']]),
-             (J2 + '--- &\njson: !str\n---\n5\n--- !json\n5\n', None, [5, '5']),
-             (J2 + '---\nx: 1\n', ('--- &\nr:\n  x: !str\n', 'r'), [{'x': '1'}]),
-             (J2 + '---\nx: "1"\n...\n%YAML 2.0\n---\nx: "1"\n', None, [{'x': '1'}, {'x': '1'}]),
-             ('%YAML 2.0\n--- &\ncfg:\n  extra: !json\n--- !cfg\nextra: {"a": "1", "b": [null]}\n', None, [{'extra': {'a': 1, 'b': [None]}}]),
-             (Q2 + '--- &\ncfg:\n  extra: !json\n--- !cfg\nextra: {"a": "1", "b": [null]}\n', None, [{'extra': {'a': '1', 'b': [None]}}]),
-             ('%YAML 2.0\n--- &\nj: {!|: [!json, !int]}\n--- !j\n7\n', None, [7])]
-    jsonsnot = [J2 + '---\n{"a": 1, "a": 2}\n', J2 + '--- &\nn: [!int, ...]\n--- !n\n[1, "2"]\n', J2 + '---\n1e999\n']
-    jsonschemas = ['a: !json(1..2)', 'a: !json(/x/)', 'a:\n  !json: !int', 'a:\n  !**: !json']
+             ('--- !json\n"1"\n--- !json\n1\n--- !json\n[]\n', None, ['1', 1, []]),
+             ('--- !json\na: 1\nb: x\nc:\n', None, [{'a': 1, 'b': 'x', 'c': ''}]),
+             ('--- !nothere\n[1, "1"]\n', None, [['1', '1']]),
+             ('--- &\nn: [!int, ...]\n--- !n\n[1, 2]\n---\n[1, "2"]\n', None, [[1, 2], ['1', '2']]),
+             ('--- &\njson: !str\n--- !json\n5\n', None, ['5']),
+             ('--- !json\nx: 1\n', ('--- &\nr:\n  x: !str\n', 'r'), [{'x': 1}]),
+             ('---\nx: 1\n', ('--- &\nr:\n  x: !str\n', 'r'), [{'x': '1'}]),
+             ('--- &\ncfg:\n  extra: !json\n--- !cfg\nextra: {"a": "1", "b": [null], "c": 2}\n', None, [{'extra': {'a': '1', 'b': [None], 'c': 2}}]),
+             ('--- &\nj: {!|: [!json, !int]}\n--- !j\n7\n', None, [7]),
+             ('--- !json\n', None, [''])]
+    jsonsnot = ['--- !json\n{"a": 1, "a": 2}\n', '--- !json\n1e999\n']
+    jsonschemas = ['a: !json(1..2)', 'a: !json(/x/)', 'a:\n  !json: !int', 'a:\n  !**: !json',
+                   'a: !plain.any', 'a: !plain.json', 'a: !plain.x', 'a: !plain', 'a: !plain.date(1..2)', 'a: !plain.int(5:2)',
+                   'a:\n  !plain.int: !str', 'p: {!|: [!plain.int, !str]}\na:\n  !p: !str', 'p: !plain.str\na:\n  !p: !str',
+                   'a:\n  !**:\n    !plain.int: !str']
     mk = 0
     def gave(st, got, want):
         if len(got) != len(want) or not all(same(x, y) for x, y in zip(got, want)): print('DIFFERS', repr(st), got, want); return 1
         return 0
-    for st, app, want in marked:
+    for st, app, want in plains:
         try: mk += gave(st, typed(st, app), want)
         except REFUSED as e: mk += 1; print('REFUSED', repr(st), e)
     for st, app, want in jsons:
         try: mk += gave(st, typed(st, app), want)
         except REFUSED as e: mk += 1; print('REFUSED', repr(st), e)
-    for st in markednot:
+    for st in plainsnot:
         try: typed(st); mk += 1; print('NOT REFUSED', repr(st))
         except REFUSED: pass
     for st in jsonsnot:
@@ -1463,10 +1474,12 @@ if __name__ == '__main__':
     for sc_ in jsonschemas:
         try: typed('--- &\n' + sc_ + '\n'); mk += 1; print('SCHEMA NOT REFUSED', sc_)
         except REFUSED: pass
-    # Section 3.1: a published schema starts with `%YAML 2.0` alone.
-    Yw = b'%YAML 2.0 quotes\n--- &\nw: !int\n'; hw = hashlib.sha256(Yw).hexdigest()
-    try: typed(f'--- !x.example/w.yes#sha256={hw}\n1\n', store={hw: Yw}); mk += 1; print('NOT REFUSED: a published schema with a word')
+    # Section 3.1: a published schema may use `plain.` types.
+    Yw = b'%YAML 2.0\n--- &\nw: !plain.int\n'; hw = hashlib.sha256(Yw).hexdigest()
+    try: mk += gave('published plain', typed(f'--- !x.example/w.yes#sha256={hw}\n1\n', store={hw: Yw}), [1])
+    except REFUSED as e: mk += 1; print('REFUSED: a published schema with a plain type', e)
+    try: typed(f'--- !x.example/w.yes#sha256={hw}\n"1"\n', store={hw: Yw}); mk += 1; print('NOT REFUSED: a quoted value under a published plain type')
     except REFUSED: pass
-    f += mk; third_n += len(marked) + len(markednot) + len(jsons) + len(jsonsnot) + len(jsonschemas) + 1
+    f += mk; third_n += len(plains) + len(plainsnot) + len(jsons) + len(jsonsnot) + len(jsonschemas) + 2
     print(f'edge cases: {len(hard) + len(floats) + len(floatnot) + len(gone) + len(decs) + len(decnot) + len(more) + len(morenot) + len(bounds) + len(outside) + len(good) + len(emptyseq) + 2 * len(fulls) + 7 + len(no) + len(keyfaults) + len(schemas) + len(cycles) + len(ceiling) + len(typekeys) + len(typekeysok) + len(binds) + len(writes) + len(ints) + len(notints) + 1 + len(forms) + 1 + len(says) + 2 + len(unions) + len(star) + len(notstar) + len(badstar) + len(pub) + len(notpub) + 1 + 1 + len(reach) + len(nums) + len(nope) + third_n + typed_n} run, {f} fail')
     sys.exit(1 if bad or f else 0)

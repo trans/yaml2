@@ -451,6 +451,15 @@ tests settled on, all proposals, left open for the core team:
   plain mark is data, and the types for numbers, booleans and null match plain only; `!str`, `!date`,
   `!datetime`, `!binary` and `!any` take any scalar; keys never count. Plain `%YAML 2.0` keeps option 2.
   @oylng checked the draft (seven lines added, plan unchanged). **In main `a7f2a1e`.**
+  **Replaced by plain-only types, β3, 2026-11-28.** The user: the file takes precedence, the program
+  may override; quote-sensitivity is a property of a schema ("`!cfg` is a schema built on the quotes
+  foundation"); and "I didn't like that it changed the meaning of `!int`". So the words go and
+  `%YAML 2.0` stands alone. Every value is plain or not, as data, in every stream, and every type means
+  the same everywhere; `!plain.T` (the user accepted `plain.`: "yes. that works.") is T matching a plain
+  value only, for each standard scalar type but `!any`. `!json` is built in, written from `plain.`
+  types, and `--- !json` stamps with it. A tool keeps the mark, and may add or drop quotes only where
+  the schema it has reads the value the same either way (the user: "if it has to be quoted, then you
+  quote it ... then that is an error"). Details in status.md, β3.
 - **Universal matchers (the user chose this, 2026-11-05).** "any value matching `/[+-][0-9]+/` is an
   `!int`". The reach already existed: a recursive type (above), and since 2026-11-06 `!*`. What was missing was the claim, since
   only `!str` took a pattern. So `!int(/pattern/)` replaces the standard spelling with the pattern

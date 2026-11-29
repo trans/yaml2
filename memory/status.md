@@ -1,6 +1,6 @@
 # Status
 
-*Updated 2026-11-27*
+*Updated 2026-11-28*
 
 **Tags.** The user, 2026-11-24: "nothing should be released on an untagged commit". So a commit of
 main that a release (Oyl NG's, say) runs against gets an annotated tag, pushed with it. The user chose
@@ -82,8 +82,18 @@ sense in crushing every minutiae now. Just so long as it works well in general."
 tag `v1.0.0-beta.1`, after the quotes option, a read of both specs for contradictions left by the
 changes of 2026-11-27 and 28, the headers (both say "Draft 1, 2026-11-07"; part 2 has a WORK IN
 PROGRESS banner), and Oyl NG passing it. Then the covering notes.
-**β3, 2026-11-29: plain-only types. Open: draft in Outtake/beta3-draft.md, @oylng's second opinion
-taken in, waiting on the user to approve applying it.** @oylng (mail a3d946e2): nothing hard, all five
+**β3: plain-only types. Applied 2026-11-28, not yet committed; @oylng's run, the tag
+`v1.0.0-beta.3` and the push to come (the user: "yes" to applying it, and the agent asks before
+pushing).** Part 1: 59 examples and 383 tests pass (the 20 word tests gone, 10 new, 34 trees with
+`=VAL "`). Part 2: 78 examples and 1,020 edge cases; its suite 1,066, emitter marks agree. JSON
+measured again: `--- !json` 1,015 of 1,015 and 93 of 95; the schema with `!int` and kin 565 and 92.
+The user on tools, 2026-11-28: "if it has to be quoted, then you quote it. if you can't quote b/c it
+would change it's type (plain schema) but it needs to be quoted b/c say it has a comma in it, then
+that is an error". So part 1, section 11: a tool keeps plain or not unless it has the schema and the
+schema reads the value the same either way; then it may add or drop quotes. Without a schema it
+refuses (the 1,165-file flow figure is for that case). The emitter check now quotes by place: a string
+that comes back different is quoted once, then refused. Before that: @oylng's second opinion taken
+in. @oylng (mail a3d946e2): nothing hard, all five
 choices sound; the engine already delivers the mark everywhere; the word API goes, so its next release
 is 0.5.0. Added from it: choice 2 through names and unions; choice 6, a reference keeps the table's
 mark (3GSA, L5BM can't be written out in full); choice 7, an unmarked string with no schema is quoted
