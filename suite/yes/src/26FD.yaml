@@ -1,0 +1,25 @@
+---
+- name: 'A plain. type takes a plain value only: `{a: !plain.int, b: !plain}` on `a: 1; b: "x"`'
+  from: part 2, section 4.1
+  tags: str int plain
+  yaml: |
+    %YAML 2.0
+    --- &
+    plain: !str
+    m: {a: !plain.int, b: !plain}
+    --- !m
+    a: 1
+    b: "x"
+  typed: |
+    +STR
+     +DOC !m
+      +MAP
+       =VAL :a
+       =INT :1
+       =VAL :b
+       =VAL :x
+      -MAP
+     -DOC
+    -STR
+  json: |
+    {"a": 1, "b": "x"}

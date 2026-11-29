@@ -1,0 +1,14 @@
+---
+- name: 'A plain. type takes a plain value only: `{a: !plain.int}` on `a: "1"`'
+  from: part 2, section 4.1
+  tags: int plain error
+  fail: true
+  refused: document
+  at: '/a'
+  yaml: |
+    %YAML 2.0
+    --- &
+    plain: !str
+    m: {a: !plain.int}
+    --- !m
+    a: "1"

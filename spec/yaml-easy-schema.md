@@ -330,7 +330,9 @@ with the same arguments, matching a plain value only. So `3` can be a `!plain.in
 is. A block scalar isn't plain, and a value left out is, so under `!plain.null`, `a:` is null and
 `a: ""` isn't. A word that can't be written plain, such as `#t`, never matches a `plain.` type. Each
 other type means the same everywhere: `!int` takes `3` and `"3"` alike. `plain` is a schema built
-in, and `plain.int` is its entry `int`, so a table entry of that name wins (section 8). A key is never
+in, holding these twelve entries and no root, and `plain.int` is its entry `int`. So `!plain` alone
+names nothing and is refused, and a table entry `plain.int` wins over the built-in one (section 8),
+while an entry `plain` changes nothing. A key is never
 plain or not, so a `plain.` type can't type a key (section 7). Typing only plain scalars as numbers,
 booleans and null is what YAML 1.2's JSON Schema does today, and `!json` is written that way
 (section 10).
