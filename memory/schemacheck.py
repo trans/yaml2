@@ -389,10 +389,13 @@ def rule(x):
         if t[3] is not None: raise SchemaError('a `!**` holds no `!**`')
         r = Rules((t[1], t[2], t[4])); r.keys = True; return r
     r = Rules(({}, [], to_type(x))); r.keys = False; return r
+class Plain(str):
+    """A value written plain that no type read. Untyped, as under `!any`, each value keeps its mark (part 2,
+    section 4.1; part 1, section 11), so an untyped value is Plain or Quoted. Keys have no mark."""
 def strip(v):
     if isinstance(v, dict): return {str(k): strip(x) for k, x in v.items()}
     if isinstance(v, list): return [strip(x) for x in v]
-    return str(v)
+    return Quoted(str(v)) if isinstance(v, Quoted) else Plain(str(v))
 
 CEILING = 1024
 LIMIT = 64 * 2 ** 20
@@ -767,6 +770,7 @@ def same(a, b):
     if isinstance(a, Written) or isinstance(b, Written): return type(a) is type(b) and a == b
     if isinstance(a, Decimal): return a == Decimal(repr(b) if isinstance(b, float) else str(b))
     if isinstance(a, float) and isinstance(b, Decimal): return a == float(b)  # An example's JSON, read exactly.
+    if isinstance(a, str) and isinstance(b, str): return str(a) == str(b)  # By value: the suite's events show the mark.
     if type(a) is not type(b): return False
     if isinstance(a, dict): return list(a) == list(b) and all(same(a[k], b[k]) for k in a)
     if isinstance(a, list): return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
@@ -1434,7 +1438,10 @@ if __name__ == '__main__':
               ('---\nx: 1\n', ('--- &\nr:\n  x: {!|: [!plain.int, !str]}\n', 'r'), [{'x': 1}]),
               ('---\nx: "1"\n', ('--- &\nr:\n  x: {!|: [!int, !str]}\n', 'r'), [{'x': 1}]),
               ('--- &\nplain.int: !str\nm: {a: !plain.int}\n--- !m\na: "1"\n', None, [{'a': '1'}]),
-              ('--- &\nplain: !str\nm: {a: !plain.int, b: !plain}\n--- !m\na: 1\nb: "x"\n', None, [{'a': 1, 'b': 'x'}])]
+              ('--- &\nplain: !str\nm: {a: !plain.int, b: !plain}\n--- !m\na: 1\nb: "x"\n', None, [{'a': 1, 'b': 'x'}]),
+              # Under `!any`, each value keeps its mark, which the suite's typed events show.
+              ('--- &\nm: {a: !any}\n--- !m\na:\n  p: "8080"\n  q: 8080\n  r: |-\n    x\n  s: \'y\'\n  t:\n', None, [{'a': {'p': '8080', 'q': '8080', 'r': 'x', 's': 'y', 't': ''}}]),
+              ('--- &\nm: {!*: {!|: [!int, !any]}}\n--- !m\na: 1\nb: "x"\nc: [y, "z"]\n', None, [{'a': 1, 'b': 'x', 'c': ['y', 'z']}])]
     plainsnot = ['--- &\nn: !plain.int\n--- !n\n"3"\n', "--- &\nn: !plain.int\n--- !n\n'3'\n", '--- &\nn: !plain.int\n--- !n\n|-\n  3\n',
                  '--- &\nb: !plain.bool\n--- !b\n"true"\n', '--- &\nz: !plain.null\n--- !z\n""\n', '--- &\nz: !plain.null\n--- !z\n"null"\n',
                  '--- &\nf: !plain.float\n--- !f\n"1.5"\n', '--- &\nd: !plain.decimal\n--- !d\n"1.5"\n', '--- &\nb: !plain.bigint\n--- !b\n"1"\n',

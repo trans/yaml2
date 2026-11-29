@@ -31,6 +31,7 @@ whole = open(here + '/schemacheck.py', encoding='utf-8').read()
 ns = {'__name__': 'sc', '__file__': here + '/schemacheck.py'}
 exec(compile(whole.split("\nif __name__ == '__main__':")[0], here + '/schemacheck.py', 'exec'), ns)
 REFUSED, LIMIT, No, Schema, typed, read = (ns[k] for k in 'REFUSED LIMIT No Schema typed read'.split())
+Plain, Quoted = ns['Plain'], ns['Quoted']  # An untyped value, plain or not as written (part 2, section 4.1).
 
 class Tag:
     """A typed scalar the checker gives as a str, int or Decimal: its type, and its text."""
@@ -89,7 +90,7 @@ def key(v):
     if isinstance(v, bool): return ('bool', v)
     if isinstance(v, int): return ('int', v)
     if isinstance(v, float): return ('float', struct.pack('>d', v))
-    if isinstance(v, str): return ('str', v)
+    if isinstance(v, str): return ('str', v, 'quoted' if isinstance(v, Quoted) else 'plain' if isinstance(v, Plain) else '')
     raise TypeError(repr(v))
 
 def floating(x):
@@ -145,6 +146,10 @@ def text(v, path):
             return next((w for w in v.words if w == '' or plain_ok(w)), dq(v.word))
         return v.word if plain_ok(v.word) else dq(v.word)
     if isinstance(v, Spelled): return v if plain_ok(v) else dq(v)
+    # Untyped, a value keeps its mark: quoted if it wasn't plain, else as written, which reading back
+    # checks; where it can't be plain, it comes back different and is refused (part 1, section 11).
+    if isinstance(v, Quoted): return dq(v)
+    if isinstance(v, Plain): return str(v)
     # Section 13: quoted where plain would read as another type, so no `plain.` type takes it.
     if isinstance(v, str) and not isinstance(v, Tag): return dq(v) if path in QUOTE or not plain_ok(v) else v
     return spelling(v)
@@ -152,7 +157,7 @@ def strings(v, path=()):
     """The path of each string in what the emitter is given, by the text a refusal names it with."""
     if isinstance(v, dict): return {k: p for x, y in v.items() for k, p in strings(y, path + (x,)).items()}
     if isinstance(v, list): return {k: p for i, y in enumerate(v) for k, p in strings(y, path + (i,)).items()}
-    if isinstance(v, str) and not isinstance(v, (Tag, Spelled)): return {'/' + '/'.join(map(str, path)): path}
+    if isinstance(v, str) and not isinstance(v, (Tag, Spelled, Plain, Quoted)): return {'/' + '/'.join(map(str, path)): path}
     return {}
 def block(v, ind, path=()):
     """Lines for v at indent ind; or one inline text, for a scalar or an empty collection."""

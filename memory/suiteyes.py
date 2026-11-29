@@ -383,7 +383,8 @@ def events(docs):
             for k, x in v.items(): node(k, d + 1); node(x, d + 1)
             ev.append(' ' * d + '-MAP')
         else:
-            k, text = scal(v); ev.append(' ' * d + f'={k}' + ('' if text is None else ' :' + esc(text)))
+            # An untyped value keeps its mark, as in part 1's tree: `=VAL "` if it wasn't plain (part 2, section 4.1).
+            k, text = scal(v); ev.append(' ' * d + f'={k}' + ('' if text is None else (' "' if isinstance(v, ns['Quoted']) else ' :') + esc(text)))
     for name, v in docs: ev.append(' +DOC' + (' !' + esc(name) if name else '')); node(v, 2); ev.append(' -DOC')
     return '\n'.join(ev + ['-STR']) + '\n'
 def jstr(s): return ''.join(f'\\u{ord(c):04x}' if ESCAPED.match(c) else c for c in json.dumps(s, ensure_ascii=False))
