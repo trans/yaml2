@@ -71,8 +71,17 @@ def jsontable():
     if not _JSON: _JSON.append(read(JSONSRC).table)
     return _JSON[0]
 _JSONT = []
+BUILTIN = set()  # Section 10: the names inside the built-in `json`, which are the built-in ones in any stream.
 def jsontype():
-    if not _JSONT: _JSONT.append(to_type(jsontable()['json']))
+    if not _JSONT:
+        _JSONT.append(to_type(jsontable()['json']))
+        def walk(x):
+            if isinstance(x, tuple) and x and x[0] == 'name': BUILTIN.add(id(x))
+            if isinstance(x, (tuple, list)):
+                for y in x: walk(y)
+            elif isinstance(x, dict):
+                for y in x.values(): walk(y)
+        walk(_JSONT[0])
     return _JSONT[0]
 FLOAT = r'-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][-+]?[0-9]+)?'
 INT = r'-?(0|[1-9][0-9]*)'
@@ -429,7 +438,7 @@ class Schema:
     def full(s, t):
         """What a type expands to. Nothing is deduplicated, as in a stream's full size."""
         if t[0] == 'alt': return sum(s.full(x) for x in t[1])
-        if t[0] == 'name' and t[1] in s.table:
+        if t[0] == 'name' and t[1] in s.table and id(t) not in BUILTIN:
             if t[1] not in s.fulls: s.fulls[t[1]] = s.full(s.get(t[1]))
             return 1 + s.fulls[t[1]]
         if t[0] == 'name' and t[2] is not None:
@@ -458,7 +467,7 @@ class Schema:
         if done is None: done = set()
         if t[0] == 'alt': return [a for x in t[1] for a in s.named(x, seen, done)]
         if t[0] != 'name': return [(t, seen)]
-        if t[1] in s.table:
+        if t[1] in s.table and id(t) not in BUILTIN:
             if t[2] is not None: raise SchemaError(f'{t[3]}: a named type takes no limit')
             if t[1] in seen: raise SchemaError(f'{t[1]} only names itself')
             if t[1] in done: return []
@@ -559,7 +568,7 @@ class Schema:
         a = s.alts(t); return len(a) == 1 and a[0][0] == 'name' and a[0][1] == 'any'
     def kind(s, t):
         """Section 11: each type written in the schema is one type, and a name is its entry's."""
-        while t[0] == 'name' and t[1] in s.table and t[2] is None: t = s.get(t[1])
+        while t[0] == 'name' and t[1] in s.table and t[2] is None and id(t) not in BUILTIN: t = s.get(t[1])
         return id(t)
     def typing(s, key, v, path, work, alone=False):
         """Once for each node, type and nearest `!**`, adding the node's own size to typed each time, and
@@ -1450,7 +1459,10 @@ if __name__ == '__main__':
              ('---\nx: 1\n', ('--- &\nr:\n  x: !str\n', 'r'), [{'x': '1'}]),
              ('--- &\ncfg:\n  extra: !json\n--- !cfg\nextra: {"a": "1", "b": [null], "c": 2}\n', None, [{'extra': {'a': '1', 'b': [None], 'c': 2}}]),
              ('--- &\nj: {!|: [!json, !int]}\n--- !j\n7\n', None, [7]),
-             ('--- !json\n', None, [''])]
+             ('--- !json\n', None, ['']),
+             ('--- &\nplain.int: !str\nstr: !int\nm: {e: !json}\n--- !m\ne: [1, "x"]\n', None, [{'e': [1, 'x']}]),
+             ('--- &\nplain.int: !str\nstr: !int\n--- !json\n[1, "x"]\n', None, [[1, 'x']]),
+             ('--- &\nplain.null: !str\nplain.bool: !str\nm: {e: !json, f: !plain.bool}\n--- !m\ne: {a: null, b: true}\nf: true\n', None, [{'e': {'a': None, 'b': True}, 'f': 'true'}])]
     jsonsnot = ['--- !json\n{"a": 1, "a": 2}\n', '--- !json\n1e999\n']
     jsonschemas = ['a: !json(1..2)', 'a: !json(/x/)', 'a:\n  !json: !int', 'a:\n  !**: !json',
                    'a: !plain.any', 'a: !plain.json', 'a: !plain.x', 'a: !plain', 'a: !plain.date(1..2)', 'a: !plain.int(5:2)',
