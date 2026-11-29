@@ -82,8 +82,15 @@ sense in crushing every minutiae now. Just so long as it works well in general."
 tag `v1.0.0-beta.1`, after the quotes option, a read of both specs for contradictions left by the
 changes of 2026-11-27 and 28, the headers (both say "Draft 1, 2026-11-07"; part 2 has a WORK IN
 PROGRESS banner), and Oyl NG passing it. Then the covering notes.
-**β3 direction, 2026-11-28: quotes belong to the schema. Open: draft in Outtake/beta3-draft.md,
-waiting on the user's choice of spelling.** The user, on precedence: "Normally the file does. The file
+**β3, 2026-11-29: plain-only types. Open: draft in Outtake/beta3-draft.md, sent to @oylng for a
+second opinion.** The user chose B, per type, for this reason: "I didn't like that it changed the meaning
+of `!int`." Then: "we have a solution of our own that overlaps with json, so `quotes.int` (though
+`quotes` seem a bit long winded for something built-in)". The agent proposed `plain.`, part 1's word,
+and the user agreed: "yes. that works." `!plain.T` exists for each standard scalar type (`!any`
+excepted), and `!json` is written out from them. The user's note for later: "we might still allow
+`json.int` ... the whole sharing schema idea. Imagine some URL defines a schema, and we want to use
+part of that schema in our own schema ... `json` points the way because it is the built-in name given
+to that schema." So it is an open point for part 2, section 15. Earlier, 2026-11-28: The user, on precedence: "Normally the file does. The file
 knows what it is and it informs the parser. However the program can always *override*... but it is the
 exception to the general rule." On the words: "It seems to me what it really is meant to be is a schema
 variation -- a schema can be 'canonical' (just strings) or quote sensitive. To me `!json` is just a
