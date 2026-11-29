@@ -1,0 +1,15 @@
+---
+- name: An empty document is plain
+  from: part 1, section 5
+  tags: empty
+  yaml: |
+    %YAML 2.0
+    ---
+  tree: |
+    +STR
+     +DOC
+      =VAL :
+     -DOC
+    -STR
+  json: |
+    ""

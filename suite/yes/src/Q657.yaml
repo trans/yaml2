@@ -1,5 +1,5 @@
 ---
-- name: 'The standard json: `{!|: [!json, !int]}` on `7`'
+- name: 'The built-in json: `{!|: [!json, !int]}` on `7`'
   from: part 2, section 10
   tags: int json union
   yaml: |

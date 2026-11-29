@@ -16,7 +16,7 @@
        =VAL :a
        =VAL :80
        =VAL :b
-       =VAL :a.example
+       =VAL "a.example
       -MAP
      -DOC
     -STR

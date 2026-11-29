@@ -1,0 +1,14 @@
+---
+- name: 'A plain. type takes a plain value only: `!plain.datetime` on `|-;   2001-02-03T04:05:06Z`'
+  from: part 2, section 4.1
+  tags: datetime plain error
+  fail: true
+  refused: document
+  at: '/'
+  yaml: |
+    %YAML 2.0
+    --- &
+    d: !plain.datetime
+    --- !d
+    |-
+      2001-02-03T04:05:06Z

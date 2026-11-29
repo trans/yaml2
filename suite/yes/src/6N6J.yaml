@@ -1,0 +1,31 @@
+---
+- name: 'A plain. type takes a plain value only: `{!*: !z}` on `a: ~; b: "~"; c:; d: ""`'
+  from: part 2, section 4.1
+  tags: str null plain words union star
+  yaml: |
+    %YAML 2.0
+    --- &
+    z: {!|: [!plain.null(~|), !str]}
+    m: {!*: !z}
+    --- !m
+    a: ~
+    b: "~"
+    c:
+    d: ""
+  typed: |
+    +STR
+     +DOC !m
+      +MAP
+       =VAL :a
+       =NULL
+       =VAL :b
+       =VAL :~
+       =VAL :c
+       =NULL
+       =VAL :d
+       =VAL :
+      -MAP
+     -DOC
+    -STR
+  json: |
+    {"a": null, "b": "~", "c": null, "d": ""}

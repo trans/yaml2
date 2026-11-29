@@ -1,0 +1,16 @@
+---
+- name: 'A comment after %YAML 2.0'
+  from: part 1, section 4.1
+  tags: directive comment double
+  yaml: |
+    %YAML 2.0 # a comment
+    ---
+    "a"
+  tree: |
+    +STR
+     +DOC
+      =VAL "a
+     -DOC
+    -STR
+  json: |
+    "a"

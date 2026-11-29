@@ -14,7 +14,7 @@
      +DOC
       +MAP
        =VAL :a
-       =VAL :x\n  \ny\n
+       =VAL "x\n  \ny\n
       -MAP
      -DOC
     -STR

@@ -1,0 +1,26 @@
+---
+- name: 'A plain. type takes a plain value only: `{a: !n, b: !d}` on `a: 12345678901234567890; b: 1.5`'
+  from: part 2, section 4.1
+  tags: bigint decimal plain precision
+  yaml: |
+    %YAML 2.0
+    --- &
+    n: !plain.bigint
+    d: !plain.decimal(3:1)
+    m: {a: !n, b: !d}
+    --- !m
+    a: 12345678901234567890
+    b: 1.5
+  typed: |
+    +STR
+     +DOC !m
+      +MAP
+       =VAL :a
+       =BIG :12345678901234567890
+       =VAL :b
+       =DEC :1.5
+      -MAP
+     -DOC
+    -STR
+  json: |
+    {"a": 12345678901234567890, "b": 1.5}

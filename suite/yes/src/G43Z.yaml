@@ -1,0 +1,29 @@
+---
+- name: 'A plain. type takes a plain value only: `{!*: !q}` on `a: +5; b: "+5"`'
+  from: part 2, section 4.1
+  tags: str int plain pattern union star
+  emit: refused
+  yaml: |
+    %YAML 2.0
+    --- &
+    q:
+      !|:
+        - !plain.int(/[-+][0-9]+/)
+        - !str
+    m: {!*: !q}
+    --- !m
+    a: +5
+    b: "+5"
+  typed: |
+    +STR
+     +DOC !m
+      +MAP
+       =VAL :a
+       =INT :5
+       =VAL :b
+       =VAL :+5
+      -MAP
+     -DOC
+    -STR
+  json: |
+    {"a": 5, "b": "+5"}

@@ -1,6 +1,6 @@
 # A proposal for YAML 2.0: the language
 
-*Draft 1, β2, 2026-11-28*
+*Draft 1, β3, 2026-11-28*
 
 This is a proposal to the YAML core team, not the YAML specification. "YAML" and
 its version numbers are theirs. Part 2 is [YAML Easy Schema (YES)](yaml-easy-schema.md). Section 14
@@ -110,35 +110,15 @@ Neither is data, and section 11 says how tools can keep comments.
 
 ### 4.1 The directive
 
-The first line of a stream must be `%YAML 2.0`, alone or followed by one space and `quotes` or
-`json`. Without it, or with any other version there, including a later 2.x, a stream isn't 2.0: a
-2.0 parser must refuse it, or pass it to a parser for that version if its caller asked for that. It
-must never read it as 2.0. Any other directive is refused, and so is any other word after `2.0`.
-
-`quotes` makes whether a scalar is plain part of the data (section 5), so that a schema can tell `3`
-from `"3"` (part 2, section 4.1). `json` is `quotes`, and part 2 also reads a document that has no
-schema with its standard type `!json` (part 2, section 3), so JSON with these two lines on top reads
-as a JSON parser reads it (section 13.1). A parser that does only this part reads `json` as `quotes`:
-
-```yaml
-%YAML 2.0 json
----
-{"port": 8080, "id": "8080"}
-```
-
-```json
-{"port": "8080", "id": "8080"}
-```
-
-Both values are the string `8080`, but only the first is plain, so part 2's `!json` reads it as the
-number 8080 and keeps the second as a string.
+The first line of a stream must be `%YAML 2.0`, with nothing after it but a comment. Without it,
+or with any other version there, including a later 2.x, a stream isn't 2.0: a 2.0 parser must
+refuse it, or pass it to a parser for that version if its caller asked for that. It must never read
+it as 2.0. Any other directive is refused, and so is a word after `2.0`.
 
 The line may appear again after `...`, ahead of a marker line (section 4.4).
-Anywhere else it is refused, and so is any other version. Each line's word, or the lack of one,
-holds for the documents after it, up to the next line, and "a stream marked `quotes`" here and in
-part 2 means the documents under such a line. So whoever joins files has to
-choose. Independent files take `...` between them and keep their own words, and files sharing one
-table drop the line and use `---`, so they share the first line's word.
+Anywhere else it is refused, and so is any other version. So whoever joins files has to
+choose. Independent files take `...` between them, and files sharing one table drop the
+line and use `---`.
 
 ```yaml refused
 %YAML 2.0
@@ -233,7 +213,8 @@ A name is delivered beside the data, not in it. A parser looks nothing up and ne
 fetches anything, because reading a file must not touch the network, and to a parser a
 name isn't an address. A name alone is advisory: an application may refuse a name it
 didn't expect. A name with no `/` that is an entry in the file's own table stamps the
-document with that entry, and YAML Easy Schema says what that means. YAML Easy Schema, section
+document with that entry, and YAML Easy Schema says what that means. So does `json`, a schema YAML
+Easy Schema builds in (its section 10), where the table has no entry of that name. YAML Easy Schema, section
 3.1, also gives one form of global name that an application can choose to look up.
 
 ```yaml
@@ -261,20 +242,9 @@ scalar can't start with `!` (section 6.1).
 
 A line starting with `...`, followed by a space, a tab or the end of the line, ends
 the YAML, unless the next non-blank line is a marker, in which case another document
-starts. If that line is `%YAML 2.0`, with or without a word (section 4.1), and a marker follows,
-the same happens: the line counts as part of that marker, the table starts empty again (section
-8.1), and blank lines and comments between it and the marker are skipped. A `%YAML 2.0` line there
-with any other word is refused, so that a word this draft doesn't know can't cut a stream short.
-
-```yaml refused
-%YAML 2.0
----
-a: 1
-...
-%YAML 2.0 strict
----
-b: 2
-```
+starts. If that line is `%YAML 2.0` and a marker follows, the same happens: the line counts as
+part of that marker, the table starts empty again (section 8.1), and blank lines and comments
+between it and the marker are skipped.
 
 A parser stops at any other `...`, and reads nothing after it. It reports the offset
 of the line after the `...`, in bytes from the start of the stream with a CR LF counted as two,
@@ -330,15 +300,16 @@ of a string key and a node, each key once).
 
 The value of a scalar doesn't depend on how it is written. `42`, `"42"` and `'42'` are the
 same string, so a file alone can't say "this is really a number": that takes a schema
-(section 11), and the schema reads all three the same way. Quotes only decide which
-characters can be written.
+(section 11). Quotes decide which characters can be written, and one thing more: each scalar value
+is plain or not, and that is data too.
 
-In a stream marked `quotes` or `json` (section 4.1), a scalar value is also plain or not, and that
-is data. `42` is plain, and `"42"` and `'42'` are the same value, not plain, so a schema can read
-`42` as a number and keep `"42"` as a string (part 2, section 4.1). A plain scalar (section 6.1)
-is plain, and so is a value left out, as in `f:` or a `-` alone, and an empty document. A quoted or
-block scalar isn't. So `f:` and `f: ""` differ there. A document's keys are compared by their text
-alone (section 7.4), so a key is neither.
+`42` is plain, and `"42"` and `'42'` aren't. Most of part 2's types read all three the same way, and
+a type that asks for a plain value reads only the first, so a schema can read `42` as a number and
+keep `"42"` as a string (part 2, section 4.1). A plain scalar (section 6.1) is plain, and so is a
+value left out, as in `f:` or a `-` alone, and an empty document. A quoted or block scalar isn't. So
+`f:` and `f: ""` are the same string, one plain and one not. Which quotes were used, and whether a
+scalar was a block, aren't data. A document's keys are compared by their text alone (section 7.4),
+so a key is neither.
 
 ```yaml
 a: no
@@ -773,6 +744,10 @@ f: *<.deps:rocm>:before_script
 {"a": "1.4", "b": "x", "c": "y", "d": "z", "e": ["1.4", {"bar": "z"}], "f": ["install"]}
 ```
 
+A value reached through a reference is plain or not as it is written in the table (section 5). In
+the table a plain value can start with `!` (section 8.1), so with `b: !y` there, `c: *b` gives a
+plain `!y`, which can't be written plain outside the table (section 11).
+
 ### 8.3 Resolving
 
 A reference names exactly one node, and delivers its value. Nothing can loop, so the data
@@ -1114,11 +1089,9 @@ the caller's choice.
 
 The table, `<<`, `-<<`, comments and the way a scalar was written are not data, and no
 interface that delivers data may show them, so an application can't behave differently
-because of a comment. That holds for a schema too: `1` and `"1"` are the same value, and
-a schema reads them the same way (part 2, section 4.1). The one exception is a stream marked
-`quotes` or `json` (section 4.1). There, an interface delivers whether each scalar value is plain,
-and a schema reads it. It still doesn't show which quotes were used, or whether a scalar was a
-block.
+because of a comment. The one part of how a scalar was written that is data is whether a value is
+plain (section 5): an interface delivers it, and a schema can read it (part 2, section 4.1). Which
+quotes were used, and whether a scalar was a block, stay out.
 
 A parser may also offer a syntax tree that keeps all of them, with their exact
 positions, for tools that edit files. It isn't required, and it is separate from the
@@ -1132,13 +1105,19 @@ that line. A run of comment lines belongs to the key or item on the next line, i
 blank line comes between. Any other comment belongs to no node.
 
 An emitter writes `%YAML 2.0` first and never sorts keys. It writes a shared node in full
-at each place, because which nodes are shared isn't data. An emitter of typed data needs
-the same schema, so that it can refuse a string the schema would read as something else,
-since quoting it wouldn't help, or in a marked stream quote it (part 2, section 13). In a stream
-without a word, changing how a scalar is quoted is always safe, with a schema or without. In a
-stream marked `quotes` or `json`, a tool may change `"` for `'` or for a block, but must keep the
-word and keep each value plain or not, as it was. Where it can't, as with `x: a, b` moved into a
-flow collection, where `a, b` can't be plain, it refuses.
+at each place, because which nodes are shared isn't data. It keeps each value plain or not. A
+string with no mark, such as one a program builds, it writes plain unless part 2's `!json` would
+read that as null, a boolean or a number, and then quoted, so that `--- !json` reads back the
+string it was given (part 2, section 10). An emitter of typed data needs the same schema, so that
+it can quote a string a `plain.` type would read as something else, or refuse one that quoting
+wouldn't help (part 2, section 13). A tool may change `"` for `'` or for a block. It keeps each
+value plain or not, unless it has the schema that types the document, the file's own or one it was
+given, and that schema reads the value the same either way: then it may quote a plain value, or
+drop quotes a value doesn't need. Where a value must change and the tool can't tell, or the schema
+would read it differently, it refuses. So without a schema, `x: a, b` can't move into a flow
+collection, where `a, b` can't be plain, and a plain `!y` reached through a reference can't be
+written out in full (section 8.2). Under a schema that reads `x` as `!str`, it becomes
+`{x: "a, b"}`.
 
 ## 12. Grammar
 
@@ -1172,7 +1151,7 @@ gap        ::= (space* comment? break)* (space* comment? EOF)?
 
 ```ebnf
 stream     ::= directive gap ((document | table) gap later*)? finish?
-directive  ::= "%YAML 2.0" (space ("quotes" | "json"))? eol
+directive  ::= "%YAML 2.0" eol
 later      ::= ("..." eol blank* (directive gap)?)? (document | table) gap
 finish     ::= "..." eol
 document   ::= "---" (ws "!" name)? (ws line-node(0) | eol gap node(-1)?)
@@ -1309,7 +1288,7 @@ Added:
 - A required `%YAML 2.0`, and a required `---` after it.
 - The table, `--- &`, and references as paths, with `<...>` for literal keys.
 - Document names, `--- !name`.
-- `%YAML 2.0 quotes` and `%YAML 2.0 json`, under which whether a value is plain is data (section 4.1).
+- Whether a value is plain, as data a tool keeps unless its schema reads both alike (sections 5 and 11).
 - `<<:` as a defined part of the language, and `-<<`.
 - Guaranteed key order.
 - A size limit.
@@ -1333,14 +1312,14 @@ Existing files need converting. Of 4,651 public files, 3,418 read as written onc
 JSON is a subset of 2.0 once `%YAML 2.0` and `---` are on top, apart from repeated keys, which YAML
 1.2 forbids too, a lone CR between tokens, a tab before the value or on a line after it, and a `\u`
 escape for a lone surrogate, which names no character. Without a schema, numbers, `true`, `false`
-and `null` are text. With `%YAML 2.0 json` on top instead of `%YAML 2.0`, a JSON file reads as a
-JSON parser reads it: part 2's `!json` types it, and a quoted string stays a string (section 4.1).
-That gave a JSON parser's result exactly on all 1,015 real JSON files from SchemaStore, and on 93 of
-the 95 files in JSONTestSuite that every JSON parser must accept, the other 2 being repeated keys.
-Under plain `%YAML 2.0`, quotes don't count for a type, so `!json` reads `"1"` as the number 1. It
-gave a JSON parser's result there on 565 of the 1,015 files and 92 of the 95. Of the 450 others,
-333 hold the string `"null"`, mostly JSON Schema's `"type": "null"`. A schema that says where the
-strings are keeps them, as one written for a format does.
+and `null` are text. With `--- !json` in place of `---`, a JSON file reads as a JSON parser reads
+it: part 2's built-in `!json` types it, and a quoted string stays a string, since only a plain value
+can be a number, a boolean or null there (section 5). That gave a JSON parser's result exactly on
+all 1,015 real JSON files from SchemaStore, and on 93 of the 95 files in JSONTestSuite that every
+JSON parser must accept, the other 2 being repeated keys. A schema written with part 2's ordinary
+`!int`, `!bool` and `!null`, which read `"1"` as the number 1, gave a JSON parser's result on 565 of
+the 1,015 files and 92 of the 95. Of the 450 others, 333 hold the string `"null"`, mostly JSON
+Schema's `"type": "null"`.
 
 A tool that turns YAML into JSON and decodes the result into typed structures, as
 `sigs.k8s.io/yaml` does for Kubernetes, gets `replicas: 3` as a string unless it applies

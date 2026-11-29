@@ -12,7 +12,7 @@
     +STR
      +DOC
       +SEQ
-       =VAL :x\n
+       =VAL "x\n
        =VAL :y
       -SEQ
      -DOC

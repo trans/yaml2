@@ -1,0 +1,12 @@
+---
+- name: 'The built-in json: `!plain.json` on `x`'
+  from: part 2, section 10
+  tags: json plain error
+  fail: true
+  refused: schema
+  yaml: |
+    %YAML 2.0
+    --- &
+    a: !plain.json
+    --- !a
+    x

@@ -1,0 +1,21 @@
+---
+- name: 'A published schema with a plain. type: `!x.example/w.yes#sha256=070dbb…` on `1`'
+  from: part 2, section 3.1
+  tags: int plain published
+  store:
+    '070dbb9e9a78333138a25e00dee61bef36bdd8c755acdbf58645d82a2484624e': |
+      %YAML 2.0
+      --- &
+      w: !plain.int
+  yaml: |
+    %YAML 2.0
+    --- !x.example/w.yes#sha256=070dbb9e9a78333138a25e00dee61bef36bdd8c755acdbf58645d82a2484624e
+    1
+  typed: |
+    +STR
+     +DOC !x.example/w.yes#sha256=070dbb9e9a78333138a25e00dee61bef36bdd8c755acdbf58645d82a2484624e
+      =INT :1
+     -DOC
+    -STR
+  json: |
+    1

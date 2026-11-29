@@ -1,0 +1,14 @@
+---
+- name: 'The built-in json: `!a` on `x`'
+  from: part 2, section 10
+  tags: str plain error
+  fail: true
+  refused: schema
+  yaml: |
+    %YAML 2.0
+    --- &
+    p: !plain.str
+    a:
+      !p: !str
+    --- !a
+    x

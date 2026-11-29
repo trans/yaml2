@@ -8,7 +8,7 @@
   tree: |
     +STR
      +DOC
-      =VAL :x
+      =VAL "x
      -DOC
     -STR
   json: |

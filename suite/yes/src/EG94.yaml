@@ -1,0 +1,13 @@
+---
+- name: 'A plain. type takes a plain value only: `[!plain.int, ...]` on `[1, "2"]`'
+  from: part 2, section 4.1
+  tags: int plain sequence error
+  fail: true
+  refused: document
+  at: '/1'
+  yaml: |
+    %YAML 2.0
+    --- &
+    n: [!plain.int, ...]
+    --- !n
+    [1, "2"]

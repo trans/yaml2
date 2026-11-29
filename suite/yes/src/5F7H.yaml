@@ -1,0 +1,13 @@
+---
+- name: 'A plain. type takes a plain value only: `!plain.float` on `"1.5"`'
+  from: part 2, section 4.1
+  tags: float plain error
+  fail: true
+  refused: document
+  at: '/'
+  yaml: |
+    %YAML 2.0
+    --- &
+    f: !plain.float
+    --- !f
+    "1.5"

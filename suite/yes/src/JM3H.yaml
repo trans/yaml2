@@ -1,0 +1,9 @@
+---
+- name: 'A plain. type takes a plain value only: `%YAML 2.0 json; ---; a`'
+  from: part 2, section 4.1
+  tags: schema error
+  fail: true
+  yaml: |
+    %YAML 2.0 json
+    ---
+    a

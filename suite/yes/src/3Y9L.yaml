@@ -1,0 +1,13 @@
+---
+- name: 'A plain. type takes a plain value only: `!plain.bool` on `"true"`'
+  from: part 2, section 4.1
+  tags: bool plain error
+  fail: true
+  refused: document
+  at: '/'
+  yaml: |
+    %YAML 2.0
+    --- &
+    b: !plain.bool
+    --- !b
+    "true"

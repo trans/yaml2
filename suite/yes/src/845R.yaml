@@ -1,0 +1,13 @@
+---
+- name: 'A plain. type takes a plain value only: `!plain.int(/[-+][0-9]+/)` on `"+5"`'
+  from: part 2, section 4.1
+  tags: int plain pattern error
+  fail: true
+  refused: document
+  at: '/'
+  yaml: |
+    %YAML 2.0
+    --- &
+    q: !plain.int(/[-+][0-9]+/)
+    --- !q
+    "+5"

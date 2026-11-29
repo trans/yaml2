@@ -1,0 +1,13 @@
+---
+- name: 'A plain. type takes a plain value only: `!plain.binary` on `"aGk="`'
+  from: part 2, section 4.1
+  tags: binary plain error
+  fail: true
+  refused: document
+  at: '/'
+  yaml: |
+    %YAML 2.0
+    --- &
+    b: !plain.binary
+    --- !b
+    "aGk="

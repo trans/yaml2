@@ -6,7 +6,7 @@
   tree: |
     +STR
      +DOC
-      =VAL :a\uFEFFb
+      =VAL "a\uFEFFb
      -DOC
     -STR
   json: |

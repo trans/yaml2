@@ -19,7 +19,7 @@
        +SEQ
         =VAL :1
         =VAL :two
-        =VAL :three
+        =VAL "three
        -SEQ
        =VAL :b
        +MAP

@@ -1,0 +1,13 @@
+---
+- name: 'A plain. type takes a plain value only: `!plain.decimal` on `"1.5"`'
+  from: part 2, section 4.1
+  tags: decimal plain error
+  fail: true
+  refused: document
+  at: '/'
+  yaml: |
+    %YAML 2.0
+    --- &
+    d: !plain.decimal
+    --- !d
+    "1.5"

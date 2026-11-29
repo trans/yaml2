@@ -16,7 +16,7 @@
        =VAL :a
        =VAL :1
        =VAL :b
-       =VAL :x y\n
+       =VAL "x y\n
       -MAP
      -DOC
     -STR

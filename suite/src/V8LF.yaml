@@ -6,7 +6,7 @@
   tree: |
     +STR
      +DOC
-      =VAL :\u2028\u202E\u0085\u2066
+      =VAL "\u2028\u202E\u0085\u2066
      -DOC
     -STR
   json: |

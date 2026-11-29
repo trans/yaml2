@@ -1,0 +1,29 @@
+---
+- name: 'The built-in json: `!json` on `"1"; --- !json; 1; --- !json; []`'
+  from: part 2, section 10
+  tags: json
+  yaml: |
+    %YAML 2.0
+    --- !json
+    "1"
+    --- !json
+    1
+    --- !json
+    []
+  typed: |
+    +STR
+     +DOC !json
+      =VAL :1
+     -DOC
+     +DOC !json
+      =INT :1
+     -DOC
+     +DOC !json
+      +SEQ
+      -SEQ
+     -DOC
+    -STR
+  json: |
+    "1"
+    1
+    []

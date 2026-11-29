@@ -1,0 +1,25 @@
+---
+- name: 'A plain. type takes a plain value only: `---; x: "1"`'
+  from: part 2, section 4.1
+  tags: str int union application
+  schema: |
+    %YAML 2.0
+    --- &
+    r:
+      x: {!|: [!int, !str]}
+  root: 'r'
+  yaml: |
+    %YAML 2.0
+    ---
+    x: "1"
+  typed: |
+    +STR
+     +DOC
+      +MAP
+       =VAL :x
+       =INT :1
+      -MAP
+     -DOC
+    -STR
+  json: |
+    {"x": 1}

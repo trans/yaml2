@@ -1,0 +1,23 @@
+---
+- name: 'A plain. type takes a plain value only: `[!d, ...]` on `- "2001-02-03"; - 2001-02-03`'
+  from: part 2, section 4.1
+  tags: str date union sequence
+  yaml: |
+    %YAML 2.0
+    --- &
+    d: {!|: [!date, !str]}
+    s: [!d, ...]
+    --- !s
+    - "2001-02-03"
+    - 2001-02-03
+  typed: |
+    +STR
+     +DOC !s
+      +SEQ
+       =DATE :2001-02-03
+       =DATE :2001-02-03
+      -SEQ
+     -DOC
+    -STR
+  json: |
+    ["2001-02-03", "2001-02-03"]

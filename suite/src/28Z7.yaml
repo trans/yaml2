@@ -1,5 +1,5 @@
 ---
-- name: '%YAML 2.0 with an unknown word'
+- name: '%YAML 2.0 with a word after it'
   from: part 1, section 4.1
   tags: directive error
   fail: true

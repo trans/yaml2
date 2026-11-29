@@ -1,6 +1,6 @@
 # A proposal for YAML 2.0: YAML Easy Schema (YES)
 
-*Draft 1, β2, 2026-11-28*
+*Draft 1, β3, 2026-11-28*
 
 This is part 2 of a proposal to the YAML core team, not a YAML specification. Part 1 is
 [the language](yaml-2.0.md). This part is less settled than part 1, and its rules may still change.
@@ -135,7 +135,7 @@ section 10). Section 16 says how.
 A document gets its schema in one of two ways:
 
 - **The file says.** `--- !name` types a document if the name is local and the file's own table
-  has that entry. A schema written in with the data stamps it: that is how the file is meant to be
+  has that entry, or if the name is `json` (below). A schema written in with the data stamps it: that is how the file is meant to be
   read, and an application's schema doesn't replace it.
 - **The application says.** A document with no stamp can take a schema the application got from
   elsewhere, and the application says which entry is the root. How it picks one is its own
@@ -144,16 +144,13 @@ A document gets its schema in one of two ways:
   its names.
 
 A global name, one with a `/`, is never looked up in the table, so it stamps nothing. Nor does a
-name the table doesn't have. A document with neither stays strings, unless it comes under a
-`%YAML 2.0 json` line (part 1, section 4.1). There, a document that would otherwise stay strings is read with the
-standard `!json` (section 10): one with no stamp, one whose stamp stamps nothing, and one whose
-stamp the application set aside. That is a default, not a stamp, so an application's own schema
-still applies, and quotes count under it as section 4.1 says. A table entry named `json` doesn't
-change the default, since nothing stamps the document with it.
+name the table doesn't have, except `json`: `--- !json` stamps a document with the built-in `!json`
+(section 10), where the table has no entry of that name. So a JSON file with `%YAML 2.0` and
+`--- !json` on top reads as a JSON parser reads it. A document with no stamp stays strings, unless
+the application gives it a schema.
 
 ```yaml
-%YAML 2.0 json
----
+--- !json
 {"port": 8080, "id": "8080", "debug": null, "note": ""}
 ```
 
@@ -200,10 +197,8 @@ retries: 3
 
 ### 3.1 Publishing a schema
 
-A schema can be published as a file anyone can use. The file is a table: `%YAML 2.0` alone, with
-no word after it (part 1, section 4.1), and one `--- &`, with nothing after it, not even `...`. A
-word would change nothing in a schema, whose own quoting already says what is a literal (section
-5), and would give the same schema a second file and hash. Its name ends in `.yes`, and the entry named like the
+A schema can be published as a file anyone can use. The file is a table: `%YAML 2.0`, and one
+`--- &`, with nothing after it, not even `...`. Its name ends in `.yes`, and the entry named like the
 file, without `.yes`, is the root, so `address.yes` has an entry `address`, which types the document as
 a local stamp's entry does.
 
@@ -269,6 +264,7 @@ fixes uses an application's schema instead.
 | `!binary` | base64, RFC 4648 section 4, padded, with its pad bits zero, and with line feeds skipped | bytes |
 | `!any` | any node | that node, untyped |
 | `!json` | any JSON value: `null`, a boolean, a number, a string, or a mapping or sequence of them (section 10) | that value, typed |
+| `!plain.int`, and `plain.` before each type above but `!any` and `!json` | what that type matches, written plain (below) | what that type delivers |
 
 The spellings are exact, so `0755`, `+1`, `1.`, `True` and `yes` are not numbers or booleans. A
 pattern can change this for a number (section 4.5), and words can for `!true`, `!false` and
@@ -310,9 +306,9 @@ switch: {!|: [!true(yes|on), !false(no|off)]}
 true
 ```
 
-A type reads a scalar's text, and how the scalar is written doesn't count, since it isn't data
-(part 1, section 5). So `3`, `"3"` and `'3'` are all the integer 3 under `!int`, and all the
-string `3` under `!str`. A block scalar's text is what its lines give, so `|-` before a line `3`
+A type reads a scalar's text, and, but for the `plain.` types below, not how the scalar was
+written. So `3`, `"3"` and `'3'` are all the integer 3 under `!int`, and all the string `3` under
+`!str`. A block scalar's text is what its lines give, so `|-` before a line `3`
 is 3 too, while `|` keeps a line break after it.
 
 ```yaml
@@ -327,20 +323,21 @@ n: [!int, ...]
 [3, -4]
 ```
 
-In a stream marked `quotes` or `json` (part 1, section 4.1), whether a scalar value is plain is
-data, and the types for numbers, booleans and null read it. `!int`, `!bigint`, `!float`, `!decimal`,
-`!bool`, `!true`, `!false` and `!null` match plain scalars only, with or without a pattern or words.
-So `3` can be an integer, and `"3"` never is. A block scalar isn't plain. A value left out is
-plain, so under `!null`, `a:` is null and `a: ""` isn't. A word that can't be written plain, such as
-`#t`, never matches there. `!str`, `!date`, `!datetime`, `!binary` and `!any` take a scalar however
-it's written, since JSON has no dates or bytes and writes them quoted. A key is never plain or not,
-so a type key such as `!int` still takes `1` and `"1"` (section 7). Typing only plain scalars as
-numbers, booleans and null is what YAML 1.2's JSON Schema does today.
+Whether a value is plain is data (part 1, section 5), and a `plain.` type reads it. `!plain.str`,
+`!plain.int`, `!plain.bigint`, `!plain.float`, `!plain.decimal`, `!plain.bool`, `!plain.true`,
+`!plain.false`, `!plain.null`, `!plain.date`, `!plain.datetime` and `!plain.binary` are those types,
+with the same arguments, matching a plain value only. So `3` can be a `!plain.int`, and `"3"` never
+is. A block scalar isn't plain, and a value left out is, so under `!plain.null`, `a:` is null and
+`a: ""` isn't. A word that can't be written plain, such as `#t`, never matches a `plain.` type. Each
+other type means the same everywhere: `!int` takes `3` and `"3"` alike. `plain` is a schema built
+in, and `plain.int` is its entry `int`, so a table entry of that name wins (section 8). A key is never
+plain or not, so a `plain.` type can't type a key (section 7). Typing only plain scalars as numbers,
+booleans and null is what YAML 1.2's JSON Schema does today, and `!json` is written that way
+(section 10).
 
 ```yaml
-%YAML 2.0 quotes
 --- &
-port: {!|: [!int, !str]}
+port: {!|: [!plain.int, !str]}
 ports: [!port, ...]
 --- !ports
 - 8080
@@ -351,12 +348,11 @@ ports: [!port, ...]
 [8080, "8080"]
 ```
 
-Under plain `%YAML 2.0`, the same stream gives `[8080, 8080]`.
+With `!int` in place of `!plain.int`, the same stream gives `[8080, 8080]`.
 
 ```yaml refused
-%YAML 2.0 quotes
 --- &
-n: !int
+n: !plain.int
 --- !n
 "3"
 ```
@@ -950,7 +946,9 @@ job:
 ```
 
 A key that is a type takes every key it fits that isn't named, tried in the order written. A
-key stays a string, and how it was written doesn't count, so `!int` as a key takes `1` and `"1"`, in any stream (section 4.1).
+key stays a string, and how it was written doesn't count, so `!int` as a key takes `1` and `"1"`.
+A `plain.` type there, alone, through a name or in a union, refuses the schema, since it could
+never match a key (section 4.1).
 A key that a type key can't hold refuses the document, as a value does (section 4.4), so under
 `!float` as a key, `1e999` is refused, not passed to the next key.
 
@@ -1128,8 +1126,7 @@ limits: [!limit, ...]
 ```
 
 This puts a choice in the schema's hands. A schema that tries a number before a string reads
-`1.10` as 1.1, quoted or not, since quotes don't count (section 4.1), except in a stream marked
-`quotes` or `json`. It only happens where a
+`1.10` as 1.1, quoted or not, since quotes don't count for `!float` (section 4.1). It only happens where a
 schema asks for it, and every parser gives the same result. Where `1.10` must stay as written,
 the schema says `!str`.
 
@@ -1153,9 +1150,10 @@ refuses to write them (section 13). Writing `!str` first reads all of them as st
 so the author chooses one. Words change which text `!null` takes (section 4.1), so
 `{!|: [!null(~), !str]}` holds the string `null`, and only `~` is null.
 
-In a stream marked `quotes` or `json` (section 4.1), a quoted `1.10` or `true` isn't a number or a
-boolean, so those unions hold them as strings, and an emitter quotes them (section 13). A union that
-tries `!date` first still can't hold the string `2001-02-03`, since `!date` takes quoted text.
+With `plain.` types, as in `{!|: [!plain.float, !str]}`, a quoted `1.10` or `true` isn't a number
+or a boolean, so those unions hold them as strings, and an emitter quotes them (section 13). A union
+that tries `!date` first still can't hold the string `2001-02-03`, and one that tries
+`!plain.date` first can.
 
 The block form is the same union. Here a step is a command, or a mapping written in place:
 
@@ -1244,7 +1242,7 @@ object:
 ```yaml
 --- &
 object:
-  !**: {!|: [!null(null), !bool, !int, !float, !str]}
+  !**: {!|: [!plain.null(null), !plain.bool, !plain.int, !plain.float, !str]}
 --- !object
 {"a": 1, "b": "x", "c": null, "d": [true, {"e": 1.5}], "f": ""}
 ```
@@ -1253,13 +1251,13 @@ object:
 {"a": 1, "b": "x", "c": null, "d": [true, {"e": 1.5}], "f": ""}
 ```
 
-`!null(null)` takes only `null`, so JSON's `""` stays a string, as it wouldn't under `!null`
-(section 4.1). A type with `!**` is still a mapping, so `5` and `[1, 2]` are refused here. JSON
+`!plain.null(null)` takes only `null`, so JSON's `""` stays a string, and the `plain.` types keep
+any quoted value a string (section 4.1). A type with `!**` is still a mapping, so `5` and `[1, 2]` are refused here. JSON
 allows any value at the top, and a union takes them all (section 9):
 
 ```yaml
 --- &
-json: {!|: [!null(null), !bool, !int, !float, !str, {!*: !json}, [!json, ...]]}
+json: {!|: [!plain.null(null), !plain.bool, !plain.int, !plain.float, !str, {!*: !json}, [!json, ...]]}
 --- !json
 [1, "x", null, {"d": [true, {"e": 1.5}]}]
 ```
@@ -1268,20 +1266,33 @@ json: {!|: [!null(null), !bool, !int, !float, !str, {!*: !json}, [!json, ...]]}
 [1, "x", null, {"d": [true, {"e": 1.5}]}]
 ```
 
-`json` is also a standard name, for this entry:
-`{!|: [!null(null), !bool, !int, !float, !str, {!*: !json}, [!json, ...]]}`. A table name wins over
-it (section 8), so the examples here, which write it out, mean the same. It types anything, in any
-stream, and a document under a `%YAML 2.0 json` line that would otherwise stay strings is read
-through it (section 3).
+`json` is also built in, as this entry:
+`{!|: [!plain.null(null), !plain.bool, !plain.int, !plain.float, !str, {!*: !json}, [!json, ...]]}`.
+A table name wins over it (section 8), so the examples here, which write it out, mean the same. It
+types anything, wherever it is used, and `--- !json` stamps a document with it (section 3). A quoted
+string stays a string:
 
-Under plain `%YAML 2.0`, quotes don't count for a type (section 4.1), so these schemas read a JSON string that looks like a
-number, a boolean or null as one, and can't hold it as a string: `"1"` is the number 1, and
-`"null"` is null.
+```yaml
+--- !json
+{"a": "1", "b": "null", "c": 1, "d": null}
+```
+
+```json
+{"a": "1", "b": "null", "c": 1, "d": null}
+```
+
+Read by a parser built from part 1's grammar, `json` gave a JSON parser's result exactly on all
+1,015 real JSON files from SchemaStore, and on 93 of the 95 files in JSONTestSuite that every JSON
+parser must accept, the other 2 being repeated keys, which part 1 refuses.
+
+The same schema written with `!null(null)`, `!bool`, `!int` and `!float` reads a JSON string that
+looks like a number, a boolean or null as one, and can't hold it as a string: `"1"` is the number
+1, and `"null"` is null.
 
 ```yaml
 --- &
-json: {!|: [!null(null), !bool, !int, !float, !str, {!*: !json}, [!json, ...]]}
---- !json
+loose: {!|: [!null(null), !bool, !int, !float, !str, {!*: !loose}, [!loose, ...]]}
+--- !loose
 {"a": "1", "b": "null"}
 ```
 
@@ -1289,28 +1300,11 @@ json: {!|: [!null(null), !bool, !int, !float, !str, {!*: !json}, [!json, ...]]}
 {"a": 1, "b": null}
 ```
 
-Read by a parser built from part 1's grammar, `json` gave a JSON parser's result exactly on 565 of
-1,015 real JSON files from SchemaStore. Of the 450 others, 333 hold the string `"null"`, mostly
-JSON Schema's `"type": "null"`. Others hold a string that reads as a float (85 files), an integer
-(78) or a boolean (66), and 83 files hold more than one of these kinds. On the 95 files in
-JSONTestSuite that every JSON parser must accept, it gave the same result on 92. 2 of the other 3
-are repeated keys, which part 1 refuses, and the third holds the string `"1"`. A schema that says
-where the strings are keeps them, as one written for a format does.
-
-In a stream marked `quotes` or `json`, a quoted string stays a string:
-
-```yaml
-%YAML 2.0 json
----
-{"a": "1", "b": "null", "c": 1, "d": null}
-```
-
-```json
-{"a": "1", "b": "null", "c": 1, "d": null}
-```
-
-Under `%YAML 2.0 json`, `json` gave a JSON parser's result on all 1,015 files, and on 93 of the 95,
-the other 2 being repeated keys.
+That gave a JSON parser's result on 565 of the 1,015 files. Of the 450 others, 333 hold the
+string `"null"`, mostly JSON Schema's `"type": "null"`. Others hold a string that reads as a float
+(85 files), an integer (78) or a boolean (66), and 83 files hold more than one of these kinds. Of
+the 95 JSONTestSuite files, it gave the same result on 92. The other 3 are the 2 with repeated keys
+and one holding the string `"1"`.
 
 An integer outside `!int`'s range refuses the document here. None of those 1,015 files holds one,
 as a number or as a string, and
@@ -1464,9 +1458,8 @@ text: *port
 {"number": 80, "text": "80"}
 ```
 
-So a parser that keeps a reference as one shared node has to keep each scalar's text, and in a
-stream marked `quotes` or `json` whether it is plain (section 4.1), and it can't share a typed result
-between two types.
+So a parser that keeps a reference as one shared node has to keep each scalar's text, and whether
+it is plain (section 4.1), and it can't share a typed result between two types.
 
 An interface that keeps references types each node once for each type and nearest `!**`. The `!**`
 is part of that because it can change what one type does to one node:
@@ -1652,12 +1645,11 @@ such as `true` or `${{ expression }}`, is a named string and a few lines of code
 An emitter of typed data needs the same schema. It refuses a string that the type at that place
 would read as something else, or refuse, since quoting it wouldn't help (section 4.1): under
 `{!|: [!int, !str]}`, the string `3` is refused, and under `{!|: [!float, !str]}`, so is `1e999`,
-which reads as a float too large and refuses the document (section 4.4). In a stream marked
-`quotes` or `json` (part 1, section 4.1), it quotes such a string instead, where quoted it reads as a
-string: under `{!|: [!int, !str]}`, the string `3` is written `"3"`. Under `{!|: [!date, !str]}`,
-the string `2001-02-03` is still refused, since `!date` takes quoted text. Otherwise it quotes a
-string only where part 1 needs it, as for `a: b`. It writes `quotes` or `json` on the first line if
-the application asks for it. It writes a number, a boolean, null or a time in its standard
+which reads as a float too large and refuses the document (section 4.4). Under a `plain.` type, it
+quotes such a string instead, where quoted it reads as a string: under `{!|: [!plain.int, !str]}`,
+the string `3` is written `"3"`. Under `{!|: [!date, !str]}`, the string `2001-02-03` is still
+refused, since `!date` takes quoted text. Otherwise it quotes a string only where part 1 needs it,
+as for `a: b`. It writes a number, a boolean, null or a time in its standard
 spelling, a float as section 4.4 says, or in the text it was read from if the application kept it,
 and refuses if that wouldn't read back as the same type and value: under `!signed` (section 4.5), 5
 is refused, and a `+5` that was read and kept is written `+5`. Under `{!|: [!signed, !str]}`, 5 is
@@ -1665,8 +1657,8 @@ refused too, since `5` fits there only as a string. An application that wants `+
 `signed` to code that writes it (section 12). Null is written `null`. Under words (section 4.1), a
 boolean or null is written as the first word of its type's list: true as `yes` under
 `{!|: [!true(yes|on), !false(no|off)]}`, and null as `~` under `!null(~|null)`, or as `""` where that
-word is empty. In a marked stream, a quoted word doesn't match, so it writes the first word that can
-be plain where it goes, an empty word as a value left out (`f:`), and refuses if none can: a value
+word is empty. Under a `plain.` type, a quoted word doesn't match, so it writes the first word that
+can be plain where it goes, an empty word as a value left out (`f:`), and refuses if none can: a value
 left out can't be an item of a flow sequence, and `#t` can't be plain anywhere.
 A bound value needs the way back too: the application gives code that turns a `Point` into the mapping its entry
 takes. An emitter can't compare the application's object with what reading gives, so it checks only that what
@@ -1705,7 +1697,8 @@ regex      ::= "/" pattern "/"
 number     ::= "-"? digit+ ("." digit+)? (("e" | "E") ("-" | "+")? digit+)?
 literal    ::= one or more characters, not starting with "!", "[", "{", '"', "'" or a space, not
                ending with a space, holding no " | "
-name       ::= a table key, or a standard type, with no space, tab, "/", "(", ")", "[", "]", "," or "|"
+name       ::= a table key, a standard type, or "plain." and a standard scalar type but any and json,
+               with no space, tab, "/", "(", ")", "[", "]", "," or "|"
 pattern    ::= I-Regexp, RFC 9485, holding no "/)"
 ```
 
@@ -1759,7 +1752,10 @@ more alternatives. A plain scalar holding ` | ` outside a type's parentheses is 
 - **Hashes in published names.** Section 3.1 takes `sha256` only. PEP 503 lets a hash be any that
   Python's `hashlib` always has, such as `sha512`, and whether to allow others is open.
 - **Links across files.** A schema is one table. Section 3.1 publishes a whole schema, but a schema
-  has no `$ref` to part of another file, so an application assembles what it needs.
+  has no `$ref` to part of another file, so an application assembles what it needs. `plain.int`
+  points one way: it names the entry `int` of the built-in schema `plain`. The same form could let
+  a schema use part of another, as `!json.bool` for the built-in `json`, or a published schema's
+  entries by its name.
 
 ## 16. Security
 

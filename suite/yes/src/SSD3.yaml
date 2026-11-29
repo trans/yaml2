@@ -1,0 +1,15 @@
+---
+- name: 'The built-in json: `!json` on ``'
+  from: part 2, section 10
+  tags: json
+  yaml: |
+    %YAML 2.0
+    --- !json
+  typed: |
+    +STR
+     +DOC !json
+      =VAL :
+     -DOC
+    -STR
+  json: |
+    ""

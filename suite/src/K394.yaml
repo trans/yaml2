@@ -13,7 +13,7 @@
      +DOC
       +MAP
        =VAL :a
-       =VAL :\nx\n
+       =VAL "\nx\n
       -MAP
      -DOC
     -STR

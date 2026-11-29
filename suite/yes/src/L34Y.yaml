@@ -1,0 +1,24 @@
+---
+- name: 'A plain. type takes a plain value only: `{!*: {!|: [!plain.int, !str]}}` on `<<: *base`'
+  from: part 2, section 4.1
+  tags: str int plain union star merge reference
+  yaml: |
+    %YAML 2.0
+    --- &
+    base: {a: "1", b: 2}
+    t: {!*: {!|: [!plain.int, !str]}}
+    --- !t
+    <<: *base
+  typed: |
+    +STR
+     +DOC !t
+      +MAP
+       =VAL :a
+       =VAL :1
+       =VAL :b
+       =INT :2
+      -MAP
+     -DOC
+    -STR
+  json: |
+    {"a": "1", "b": 2}

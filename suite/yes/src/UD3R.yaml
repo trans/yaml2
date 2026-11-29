@@ -1,0 +1,18 @@
+---
+- name: 'A plain. type takes a plain value only: `!plain.date` on `2001-02-03`'
+  from: part 2, section 4.1
+  tags: date plain
+  yaml: |
+    %YAML 2.0
+    --- &
+    d: !plain.date
+    --- !d
+    2001-02-03
+  typed: |
+    +STR
+     +DOC !d
+      =DATE :2001-02-03
+     -DOC
+    -STR
+  json: |
+    "2001-02-03"

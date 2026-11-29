@@ -1,5 +1,5 @@
 ---
-- name: 'The standard json: `!a` on `x`'
+- name: 'The built-in json: `!a` on `x`'
   from: part 2, section 10
   tags: int json error
   fail: true

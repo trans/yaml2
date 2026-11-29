@@ -1,0 +1,31 @@
+---
+- name: 'The built-in json: `!cfg` on `extra: {"a": "1", "b": [null], "c": 2}`'
+  from: part 2, section 10
+  tags: json
+  yaml: |
+    %YAML 2.0
+    --- &
+    cfg:
+      extra: !json
+    --- !cfg
+    extra: {"a": "1", "b": [null], "c": 2}
+  typed: |
+    +STR
+     +DOC !cfg
+      +MAP
+       =VAL :extra
+       +MAP
+        =VAL :a
+        =VAL :1
+        =VAL :b
+        +SEQ
+         =NULL
+        -SEQ
+        =VAL :c
+        =INT :2
+       -MAP
+      -MAP
+     -DOC
+    -STR
+  json: |
+    {"extra": {"a": "1", "b": [null], "c": 2}}

@@ -1,0 +1,15 @@
+---
+- name: 'A plain. type takes a plain value only: `!m` on `p: *x`'
+  from: part 2, section 4.1
+  tags: int plain reference error
+  fail: true
+  refused: document
+  at: '/p'
+  yaml: |
+    %YAML 2.0
+    --- &
+    x: "80"
+    m:
+      p: !plain.int
+    --- !m
+    p: *x

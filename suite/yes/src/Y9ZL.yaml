@@ -1,0 +1,17 @@
+---
+- name: 'A plain. type takes a plain value only: `!plain.null` on ``'
+  from: part 2, section 4.1
+  tags: null plain
+  yaml: |
+    %YAML 2.0
+    --- &
+    z: !plain.null
+    --- !z
+  typed: |
+    +STR
+     +DOC !z
+      =NULL
+     -DOC
+    -STR
+  json: |
+    null

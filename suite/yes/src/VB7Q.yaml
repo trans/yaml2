@@ -1,0 +1,14 @@
+---
+- name: 'A plain. type takes a plain value only: `!plain.int` on `|-;   3`'
+  from: part 2, section 4.1
+  tags: int plain error
+  fail: true
+  refused: document
+  at: '/'
+  yaml: |
+    %YAML 2.0
+    --- &
+    n: !plain.int
+    --- !n
+    |-
+      3

@@ -10,7 +10,7 @@
        =VAL :a
        =VAL :\u2068b\u2069
        =VAL :c
-       =VAL :\u202Bd\u202C\n
+       =VAL "\u202Bd\u202C\n
       -MAP
      -DOC
     -STR

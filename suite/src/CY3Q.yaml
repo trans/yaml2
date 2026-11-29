@@ -12,7 +12,7 @@
      +DOC
       +MAP
        =VAL :é
-       =VAL :é
+       =VAL "é
       -MAP
      -DOC
     -STR

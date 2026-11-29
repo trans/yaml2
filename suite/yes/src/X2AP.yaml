@@ -1,0 +1,18 @@
+---
+- name: 'The built-in json: `!str` on `5`'
+  from: part 2, section 10
+  tags: str
+  yaml: |
+    %YAML 2.0
+    --- &
+    json: !str
+    --- !json
+    5
+  typed: |
+    +STR
+     +DOC !json
+      =VAL :5
+     -DOC
+    -STR
+  json: |
+    "5"

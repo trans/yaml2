@@ -1,5 +1,5 @@
 ---
-- name: 'The standard json: `!json(1..2)` on `x`'
+- name: 'The built-in json: `!json(1..2)` on `x`'
   from: part 2, section 10
   tags: json range error
   fail: true

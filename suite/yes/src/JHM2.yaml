@@ -1,0 +1,13 @@
+---
+- name: 'A plain. type takes a plain value only: `!plain.str(1..3)` on `abcd`'
+  from: part 2, section 4.1
+  tags: str plain range error
+  fail: true
+  refused: document
+  at: '/'
+  yaml: |
+    %YAML 2.0
+    --- &
+    s: !plain.str(1..3)
+    --- !s
+    abcd

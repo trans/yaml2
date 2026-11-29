@@ -9,7 +9,7 @@
   tree: |
     +STR
      +DOC
-      =VAL :\uFEFF
+      =VAL "\uFEFF
      -DOC
     -STR
   json: |

@@ -29,7 +29,7 @@
       -SEQ
      -DOC
      +DOC
-      =VAL :fourth\n
+      =VAL "fourth\n
      -DOC
      +DOC
       =VAL :

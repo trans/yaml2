@@ -29,7 +29,7 @@
        =VAL :c
        +MAP
         =VAL :vault
-        =VAL :$ANSIBLE\n
+        =VAL "$ANSIBLE\n
        -MAP
       -MAP
      -DOC

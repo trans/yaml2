@@ -12,9 +12,9 @@
      +DOC
       +MAP
        =VAL :a
-       =VAL :it's \\n
+       =VAL "it's \\n
        =VAL :b
-       =VAL :  two spaces
+       =VAL "  two spaces
       -MAP
      -DOC
     -STR

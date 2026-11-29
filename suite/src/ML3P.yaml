@@ -7,10 +7,10 @@
     +STR
      +DOC
       +SEQ
-       =VAL :\u007F
-       =VAL :\u009F
-       =VAL :\uFFFF
-       =VAL :\uFFFE
+       =VAL "\u007F
+       =VAL "\u009F
+       =VAL "\uFFFF
+       =VAL "\uFFFE
       -SEQ
      -DOC
     -STR

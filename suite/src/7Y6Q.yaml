@@ -13,7 +13,7 @@
      +DOC
       +MAP
        =VAL :note
-       =VAL :!important
+       =VAL "!important
       -MAP
      -DOC
     -STR

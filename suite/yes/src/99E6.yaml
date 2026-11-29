@@ -1,0 +1,12 @@
+---
+- name: 'The built-in json: `!plain.int(5:2)` on `x`'
+  from: part 2, section 10
+  tags: int plain error
+  fail: true
+  refused: schema
+  yaml: |
+    %YAML 2.0
+    --- &
+    a: !plain.int(5:2)
+    --- !a
+    x
