@@ -129,7 +129,12 @@ group: 9 digits and a leap second with 9 accepted; 10 and 12 refused, under `{!|
 too; with the cut, 10 digits give 9 and `1999-12-31T23:59:59.9999999999Z` stays in 1999. Edge cases
 1,034; part 2's suite 1,080 (5RGP, 6FFW, 8SVA, 9M77, GEZ7, H2VJ, SVM2) in main `342d64d`, not pushed
 or tagged. The emitter check writes the 4 new typed ones back the same (530 of 535; the other 5 as
-before). Sent to @oylng to run. Part 1: 59 examples and 383 tests pass (the 20 word tests gone, 10 new, 34 trees with
+before). Pushed 2026-11-29 (the user: "push it"). **@oylng at `342d64d` (mail 1b14f2c4):** 1,055 of
+1,080, none failing, the same 25 skipped; part 1 383 of 383. The refusals say the engine keeps 9 digits.
+Its schema diff against the checker at ai `24f6bee` first differed on 4 of 2,068 cases, GEZ7's and
+H2VJ's cut values: the engine's command-line tool printed the text as written under `--cut`, though
+the engine holds the cut time and the suite's harness cuts the text it prints. No edge case had cut
+past 9 digits before. The tool is fixed there, not committed yet; all 2,068 agree. Part 1: 59 examples and 383 tests pass (the 20 word tests gone, 10 new, 34 trees with
 `=VAL "`). Part 2: 78 examples and 1,020 edge cases; its suite 1,066, emitter marks agree. JSON
 measured again: `--- !json` 1,015 of 1,015 and 93 of 95; the schema with `!int` and kin 565 and 92.
 The user on tools, 2026-11-28: "if it has to be quoted, then you quote it. if you can't quote b/c it
