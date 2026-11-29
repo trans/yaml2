@@ -117,7 +117,8 @@ creating a extra quoting syntax that reads as plain, there is no other good opti
 reading that under `!any` a program's string with no mark is written as with no schema (`8080` and
 `null` quoted, `abc` plain) is section 11's rule, which section 13 points to. Its CI is pinned to
 `v1.0.0-beta.3`, where WU8T and Y8E5 now fail, so its change waits for a pushed yaml2 commit with
-`7d2fd8e`. **Open:** tagging `v1.0.0-beta.4` and pushing, asked of the user four times. Part 1: 59 examples and 383 tests pass (the 20 word tests gone, 10 new, 34 trees with
+`7d2fd8e`. **`v1.0.0-beta.4` on main `8a169a1`, tagged and pushed 2026-11-29** (the user: "yes, tag it and
+push"): `7d2fd8e` with the specs' headers and the README's status lines marked β4; `suite/` unchanged. Part 1: 59 examples and 383 tests pass (the 20 word tests gone, 10 new, 34 trees with
 `=VAL "`). Part 2: 78 examples and 1,020 edge cases; its suite 1,066, emitter marks agree. JSON
 measured again: `--- !json` 1,015 of 1,015 and 93 of 95; the schema with `!int` and kin 565 and 92.
 The user on tools, 2026-11-28: "if it has to be quoted, then you quote it. if you can't quote b/c it
