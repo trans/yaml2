@@ -97,7 +97,18 @@ the name). **Open, the user's:** under `!any`, does the plain mark count (a tool
 flow, and part 2's typed events show `=VAL "` for what `!any` or nothing types; the agent's
 recommendation) or not (the tool quotes, as the engine does now)? And whether to tag `e182b31` or its
 successor `v1.0.0-beta.4` and push. Asked 2026-11-29; the user declined the question dialog, so it was
-put again as text. Part 1: 59 examples and 383 tests pass (the 20 word tests gone, 10 new, 34 trees with
+put again as text. The user then asked "if !any should be restricted to types that never draw a
+distinction between quoted and unquoted" (`!any` read as `!str` does), which the agent favoured, and
+asked for @oylng's opinion first. **@oylng (mail de2083c4): keep the mark as data under `!any`.**
+`!any` leaves a part to someone else, it doesn't say quotes don't matter; typing in two steps (outer
+`!any`, then a plugin's schema) should give what one step gives, even after a formatter; no schema
+and `!any` follow one rule; `!json` can't stand in, since it types and refuses `1e999`. The pattern is
+common in 1.x (Actions `with:`, Helm values, Compose `x-`, Kubernetes custom resources; its general
+knowledge, not measured). Its API delivers an `!any` part with marks (`oylng_node_plain`). The cost
+is smaller now: its emitter, asked for flow, writes in block only the collections holding a value
+flow can't hold plain, so all 3,416 public files are written and read back (2,252 on one line a
+document); only the table's plain `!y` (3GSA, L5BM) is still refused. Uncommitted there. Waiting on
+the user's choice. Part 1: 59 examples and 383 tests pass (the 20 word tests gone, 10 new, 34 trees with
 `=VAL "`). Part 2: 78 examples and 1,020 edge cases; its suite 1,066, emitter marks agree. JSON
 measured again: `--- !json` 1,015 of 1,015 and 93 of 95; the schema with `!int` and kin 565 and 92.
 The user on tools, 2026-11-28: "if it has to be quoted, then you quote it. if you can't quote b/c it
