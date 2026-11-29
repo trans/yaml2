@@ -1,6 +1,6 @@
 # Status
 
-*Updated 2026-11-28*
+*Updated 2026-11-29*
 
 **Tags.** The user, 2026-11-24: "nothing should be released on an untagged commit". So a commit of
 main that a release (Oyl NG's, say) runs against gets an annotated tag, pushed with it. The user chose
@@ -82,9 +82,8 @@ sense in crushing every minutiae now. Just so long as it works well in general."
 tag `v1.0.0-beta.1`, after the quotes option, a read of both specs for contradictions left by the
 changes of 2026-11-27 and 28, the headers (both say "Draft 1, 2026-11-07"; part 2 has a WORK IN
 PROGRESS banner), and Oyl NG passing it. Then the covering notes.
-**β3: plain-only types. Applied 2026-11-28, not yet committed; @oylng's run, the tag
-`v1.0.0-beta.3` and the push to come (the user: "yes" to applying it, and the agent asks before
-pushing).** Part 1: 59 examples and 383 tests pass (the 20 word tests gone, 10 new, 34 trees with
+**β3: plain-only types. `v1.0.0-beta.3` on main `01a3916`, tagged and pushed 2026-11-29 (the user:
+"yes, push it now", before Oyl NG does β3).** Part 1: 59 examples and 383 tests pass (the 20 word tests gone, 10 new, 34 trees with
 `=VAL "`). Part 2: 78 examples and 1,020 edge cases; its suite 1,066, emitter marks agree. JSON
 measured again: `--- !json` 1,015 of 1,015 and 93 of 95; the schema with `!int` and kin 565 and 92.
 The user on tools, 2026-11-28: "if it has to be quoted, then you quote it. if you can't quote b/c it
