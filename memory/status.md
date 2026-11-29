@@ -82,6 +82,18 @@ sense in crushing every minutiae now. Just so long as it works well in general."
 tag `v1.0.0-beta.1`, after the quotes option, a read of both specs for contradictions left by the
 changes of 2026-11-27 and 28, the headers (both say "Draft 1, 2026-11-07"; part 2 has a WORK IN
 PROGRESS banner), and Oyl NG passing it. Then the covering notes.
+**β3 direction, 2026-11-28: quotes belong to the schema. Open: draft in Outtake/beta3-draft.md,
+waiting on the user's choice of spelling.** The user, on precedence: "Normally the file does. The file
+knows what it is and it informs the parser. However the program can always *override*... but it is the
+exception to the general rule." On the words: "It seems to me what it really is meant to be is a schema
+variation -- a schema can be 'canonical' (just strings) or quote sensitive. To me `!json` is just a
+built-in schema", and "`!cfg` is a schema built on the quotes foundation." The agent's consequence,
+which the user accepted with "Yes" (push β2, draft β3): tools always keep plain or quoted in every
+stream, so no first-line word is needed; `%YAML 2.0` alone; `--- !json` stamps with the built-in.
+Spellings offered: A `--- & quotes` (recommended), B `!json.int` and kin, C a wrapper key `{!": T}`
+(a name can't be the key, since a name key is a type key). The draft's own choices: each type reads
+quotes as its definition says, so `!json` counts quotes everywhere; only `json` among standard names
+stamps; the β2 rules for which types care, a value left out, keys and the emitter carry over.
 **β2, 2026-11-28: `v1.0.0-beta.2` on main `dc2c227`, tagged; not pushed** (the push was refused by
 the permission check, and the user was asked). A last read for the core team found 12 problems, all
 checked and wording only, so the tests are β1's: go-yaml v3 alone refuses repeated keys; v2 and v3
