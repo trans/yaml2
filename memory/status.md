@@ -111,8 +111,13 @@ document); only the table's plain `!y` (3GSA, L5BM) is still refused. Uncommitte
 chose @oylng's reading (2026-11-29):** "Just go with OylNG's opinion. We discussed it, and short of
 creating a extra quoting syntax that reads as plain, there is no other good option." In main
 `7d2fd8e`, not pushed or tagged: `!any` keeps each value plain or not; part 2's typed events show
-`=VAL "` for what `!any` or nothing types; part 2 at 1,073. Sent to @oylng to run. **Open:** tagging
-`v1.0.0-beta.4` and pushing, asked of the user three times and not yet answered. Part 1: 59 examples and 383 tests pass (the 20 word tests gone, 10 new, 34 trees with
+`=VAL "` for what `!any` or nothing types; part 2 at 1,073. Sent to @oylng to run. **@oylng against
+`7d2fd8e` (mail 9f0b3042):** 383 of 383, 1,048 of 1,073 with 25 skipped, 2,056 of 2,056 schema cases
+(which can't see untyped marks: its `--typed` prints JSON), fuzz clean; uncommitted there. Its
+reading that under `!any` a program's string with no mark is written as with no schema (`8080` and
+`null` quoted, `abc` plain) is section 11's rule, which section 13 points to. Its CI is pinned to
+`v1.0.0-beta.3`, where WU8T and Y8E5 now fail, so its change waits for a pushed yaml2 commit with
+`7d2fd8e`. **Open:** tagging `v1.0.0-beta.4` and pushing, asked of the user four times. Part 1: 59 examples and 383 tests pass (the 20 word tests gone, 10 new, 34 trees with
 `=VAL "`). Part 2: 78 examples and 1,020 edge cases; its suite 1,066, emitter marks agree. JSON
 measured again: `--- !json` 1,015 of 1,015 and 93 of 95; the schema with `!int` and kin 565 and 92.
 The user on tools, 2026-11-28: "if it has to be quoted, then you quote it. if you can't quote b/c it
