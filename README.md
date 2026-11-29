@@ -76,7 +76,7 @@ from 1.2, and section 13.1 what they cost.
   [`spec/yaml-easy-schema.md`](spec/yaml-easy-schema.md). It is less settled than part 1, and its rules
   may still change. Section 15 lists what is open.
 - **Test suite:** part 1's is in [`suite/`](suite/), 383 tests in yaml-test-suite's format, the draft's
-  examples among them. Part 2's is in [`suite/yes/`](suite/yes/), 1,068 tests.
+  examples among them. Part 2's is in [`suite/yes/`](suite/yes/), 1,071 tests.
 - **Reference parser:** [Oyl NG](https://github.com/trans/oylng), a C library, has the event parser,
   the tree and the emitter for part 1. For part 2 it types documents, binds application types, emits
   typed data and looks up published schemas. Against this repo's `v1.0.0-beta.1`, its `v0.4.0` passes

@@ -1,0 +1,31 @@
+---
+- name: 'The built-in json: `{e: !json, f: !plain.bool}` on `e: {a: null, b: true}; f: true`'
+  from: part 2, section 10
+  tags: str bool json plain
+  yaml: |
+    %YAML 2.0
+    --- &
+    plain.null: !str
+    plain.bool: !str
+    m: {e: !json, f: !plain.bool}
+    --- !m
+    e: {a: null, b: true}
+    f: true
+  typed: |
+    +STR
+     +DOC !m
+      +MAP
+       =VAL :e
+       +MAP
+        =VAL :a
+        =NULL
+        =VAL :b
+        =BOOL :true
+       -MAP
+       =VAL :f
+       =VAL :true
+      -MAP
+     -DOC
+    -STR
+  json: |
+    {"e": {"a": null, "b": true}, "f": "true"}

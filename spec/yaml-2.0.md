@@ -1108,7 +1108,9 @@ An emitter writes `%YAML 2.0` first and never sorts keys. It writes a shared nod
 at each place, because which nodes are shared isn't data. It keeps each value plain or not. A
 string with no mark, such as one a program builds, it writes plain where it can be plain and
 part 2's `!json` would read it back as that string, and otherwise quoted, so that `--- !json` reads
-back the string it was given (part 2, section 10): `8080`, `null` and `1e999` are quoted. An emitter of typed data needs the same schema, so that
+back the string it was given (part 2, section 10): `8080`, `null` and `1e999` are quoted. So is
+the empty string, as `""`, since a value left out can't be an item of a flow sequence, and part 2's
+`!plain.null` reads one as null. An emitter of typed data needs the same schema, so that
 it can quote a string a `plain.` type would read as something else, or refuse one that quoting
 wouldn't help (part 2, section 13). A tool may change `"` for `'` or for a block. It keeps each
 value plain or not, unless it has the schema that types the document, the file's own or one it was

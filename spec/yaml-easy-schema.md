@@ -1270,8 +1270,10 @@ json: {!|: [!plain.null(null), !plain.bool, !plain.int, !plain.float, !str, {!*:
 
 `json` is also built in, as this entry:
 `{!|: [!plain.null(null), !plain.bool, !plain.int, !plain.float, !str, {!*: !json}, [!json, ...]]}`.
-A table name wins over it (section 8), so the examples here, which write it out, mean the same. It
-types anything, wherever it is used, and `--- !json` stamps a document with it (section 3). A quoted
+A table name wins over it (section 8), so the examples here, which write it out, mean the same.
+The names inside it are the built-in ones, whatever the stream's table holds, as a published
+schema's are its own file's (section 3.1), so `!json` reads the same in every stream. It types
+anything, wherever it is used, and `--- !json` stamps a document with it (section 3). A quoted
 string stays a string:
 
 ```yaml
