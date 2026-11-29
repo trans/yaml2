@@ -1,6 +1,6 @@
 # A proposal for YAML 2.0: YAML Easy Schema (YES)
 
-*Draft 1, β3, 2026-11-28*
+*Draft 1, β4, 2026-11-29*
 
 This is part 2 of a proposal to the YAML core team, not a YAML specification. Part 1 is
 [the language](yaml-2.0.md). This part is less settled than part 1, and its rules may still change.
