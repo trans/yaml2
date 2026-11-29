@@ -2,10 +2,10 @@
 
 Tests for [YAML Easy Schema (YES)](../../spec/yaml-easy-schema.md), part 2 of the proposal, in the
 format of [part 1's suite](../README.md), with the additions below. Part 2 is less settled than part 1, and
-these tests will change with it. There are 1,073:
+these tests will change with it. There are 1,080:
 
 - the draft's 77 examples, tagged `spec`;
-- 959 edge cases from the draft's checker, 33 of them for the code an application binds (section 12),
+- 966 edge cases from the draft's checker, 33 of them for the code an application binds (section 12),
   8 for what that code writes (section 13), and 26 for typing a merge read with references kept
   (section 11);
 - 15 tests of section 11's typed count, and 22 of section 9's full size, at limits a parser can reach
