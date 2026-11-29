@@ -93,7 +93,14 @@ that is an error". So part 1, section 11: a tool keeps plain or not unless it ha
 schema reads the value the same either way; then it may add or drop quotes. Without a schema it
 refuses (the 1,165-file flow figure is for that case). The emitter check now quotes by place: a string
 that comes back different is quoted once, then refused. Before that: @oylng's second opinion taken
-in. @oylng (mail a3d946e2): nothing hard, all five
+in. **@oylng's run, 2026-11-29 (mail bb3daca0):** v0.4.0 unchanged against main `8e3313e`, so the
+figures say what the engine must change: part 1 341 of 383 (38 the mark in every stream, NEM2 and 7X7K
+the words, 3GSA and L5BM a refusal its harness must count, as in flow; with the mark kept everywhere
+in a scratch copy, 379); part 2 986 of 1,066, 25 skipped as before (45 `plain.` types, 8 the `--- !json`
+stamp, 2 words). Two wording points, both taken: part 1, section 11's string with no mark is quoted
+wherever `!json` wouldn't read it back as that string (`1e999` refuses, not a number), and part 2,
+section 4.1 says `!plain` alone names nothing and a table entry `plain` changes nothing (two tests
+added, 1,068), in main `01a3916`. The engine's β3 work, 0.5.0 since the word API goes, waits on the user in Oyl NG. @oylng (mail a3d946e2): nothing hard, all five
 choices sound; the engine already delivers the mark everywhere; the word API goes, so its next release
 is 0.5.0. Added from it: choice 2 through names and unions; choice 6, a reference keeps the table's
 mark (3GSA, L5BM can't be written out in full); choice 7, an unmarked string with no schema is quoted

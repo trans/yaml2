@@ -1424,7 +1424,8 @@ if __name__ == '__main__':
               ('---\nx: "1"\n', ('--- &\nr:\n  x: {!|: [!plain.int, !str]}\n', 'r'), [{'x': '1'}]),
               ('---\nx: 1\n', ('--- &\nr:\n  x: {!|: [!plain.int, !str]}\n', 'r'), [{'x': 1}]),
               ('---\nx: "1"\n', ('--- &\nr:\n  x: {!|: [!int, !str]}\n', 'r'), [{'x': 1}]),
-              ('--- &\nplain.int: !str\nm: {a: !plain.int}\n--- !m\na: "1"\n', None, [{'a': '1'}])]
+              ('--- &\nplain.int: !str\nm: {a: !plain.int}\n--- !m\na: "1"\n', None, [{'a': '1'}]),
+              ('--- &\nplain: !str\nm: {a: !plain.int, b: !plain}\n--- !m\na: 1\nb: "x"\n', None, [{'a': 1, 'b': 'x'}])]
     plainsnot = ['--- &\nn: !plain.int\n--- !n\n"3"\n', "--- &\nn: !plain.int\n--- !n\n'3'\n", '--- &\nn: !plain.int\n--- !n\n|-\n  3\n',
                  '--- &\nb: !plain.bool\n--- !b\n"true"\n', '--- &\nz: !plain.null\n--- !z\n""\n', '--- &\nz: !plain.null\n--- !z\n"null"\n',
                  '--- &\nf: !plain.float\n--- !f\n"1.5"\n', '--- &\nd: !plain.decimal\n--- !d\n"1.5"\n', '--- &\nb: !plain.bigint\n--- !b\n"1"\n',
@@ -1433,7 +1434,7 @@ if __name__ == '__main__':
                  '--- &\nx: "80"\nm:\n  p: !plain.int\n--- !m\np: *x\n', '--- &\nn: [!plain.int, ...]\n--- !n\n[1, "2"]\n',
                  '--- &\ns: !plain.str\n--- !s\n"a"\n', '--- &\nd: !plain.date\n--- !d\n"2001-02-03"\n', '--- &\nd: !plain.datetime\n--- !d\n|-\n  2001-02-03T04:05:06Z\n',
                  '--- &\nb: !plain.binary\n--- !b\n"aGk="\n', '--- &\ns: !plain.str(1..3)\n--- !s\nabcd\n',
-                 '%YAML 2.0 quotes\n---\na\n', '%YAML 2.0 json\n---\na\n']
+                 '%YAML 2.0 quotes\n---\na\n', '%YAML 2.0 json\n---\na\n', '--- &\nplain: !str\nm: {a: !plain.int}\n--- !m\na: "1"\n']
     # Section 3: `--- !json` stamps a document with the built-in `!json`, unless the table has an entry `json`;
     # as a stamp it wins over an application's schema. Section 10: `!json` is written out from `plain.` types,
     # so it keeps a quoted string a string wherever it is used.
