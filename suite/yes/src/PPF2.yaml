@@ -1,0 +1,30 @@
+---
+- name: 'A plain. type takes a plain value only: `{!*: {!|: [!int, !any]}}` on `a: 1; b: "x"; c: [y, "z"]`'
+  from: part 2, section 4.1
+  tags: int any union star
+  yaml: |
+    %YAML 2.0
+    --- &
+    m: {!*: {!|: [!int, !any]}}
+    --- !m
+    a: 1
+    b: "x"
+    c: [y, "z"]
+  typed: |
+    +STR
+     +DOC !m
+      +MAP
+       =VAL :a
+       =INT :1
+       =VAL :b
+       =VAL "x
+       =VAL :c
+       +SEQ
+        =VAL :y
+        =VAL "z
+       -SEQ
+      -MAP
+     -DOC
+    -STR
+  json: |
+    {"a": 1, "b": "x", "c": ["y", "z"]}

@@ -1,0 +1,38 @@
+---
+- name: 'A plain. type takes a plain value only: `{a: !any}` on `a:;   p: "8080";   q: 8080;   r: |-;   …`'
+  from: part 2, section 4.1
+  tags: any
+  yaml: |
+    %YAML 2.0
+    --- &
+    m: {a: !any}
+    --- !m
+    a:
+      p: "8080"
+      q: 8080
+      r: |-
+        x
+      s: 'y'
+      t:
+  typed: |
+    +STR
+     +DOC !m
+      +MAP
+       =VAL :a
+       +MAP
+        =VAL :p
+        =VAL "8080
+        =VAL :q
+        =VAL :8080
+        =VAL :r
+        =VAL "x
+        =VAL :s
+        =VAL "y
+        =VAL :t
+        =VAL :
+       -MAP
+      -MAP
+     -DOC
+    -STR
+  json: |
+    {"a": {"p": "8080", "q": "8080", "r": "x", "s": "y", "t": ""}}

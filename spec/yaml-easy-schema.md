@@ -337,6 +337,11 @@ plain or not, so a `plain.` type can't type a key (section 7). Typing only plain
 booleans and null is what YAML 1.2's JSON Schema does today, and `!json` is written that way
 (section 10).
 
+`!any` types nothing. A node under it is delivered as part 1 reads it, each value plain or not, as
+is a document no schema types. So another schema can read that part later as if it had read the
+file, and a tool keeps each value there as written, as it does with no schema (part 1, section 11):
+`!any` leaves a part to someone else, and doesn't say its quotes don't count, as `!str` does.
+
 ```yaml
 --- &
 port: {!|: [!plain.int, !str]}
@@ -1668,7 +1673,8 @@ A bound value needs the way back too: the application gives code that turns a `P
 takes. An emitter can't compare the application's object with what reading gives, so it checks only that what
 the code writes reads back through the name the code was bound under. `+5` from `signed`'s code is written
 under `at: !signed`, and refused under `at: !str`, where it would read back as the string `"+5"`.
-Under `!any` nothing is typed, so an emitter writes what it's given as plain data: an object
+Under `!any` nothing is typed, so an emitter writes what it's given as plain data, each value plain
+or not as part 1, section 11 says: an object
 through the code the application gave for it, which reads back as the mapping that code made, as 3
 reads back as `"3"`. Part 1, section 11, says the rest.
 

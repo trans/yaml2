@@ -2,10 +2,10 @@
 
 Tests for [YAML Easy Schema (YES)](../../spec/yaml-easy-schema.md), part 2 of the proposal, in the
 format of [part 1's suite](../README.md), with the additions below. Part 2 is less settled than part 1, and
-these tests will change with it. There are 1,071:
+these tests will change with it. There are 1,073:
 
 - the draft's 77 examples, tagged `spec`;
-- 957 edge cases from the draft's checker, 33 of them for the code an application binds (section 12),
+- 959 edge cases from the draft's checker, 33 of them for the code an application binds (section 12),
   8 for what that code writes (section 13), and 26 for typing a merge read with references kept
   (section 11);
 - 15 tests of section 11's typed count, and 22 of section 9's full size, at limits a parser can reach
@@ -76,12 +76,14 @@ flags `cut`, `leap-second` and `year-zero`, `bind` and `calls` with a name on ea
 ### Typed events
 
 These are part 1's events. Where a scalar has a type, the type replaces `VAL`. Keys stay `=VAL`,
-since a key is always a string. A string is `=VAL :` whether it was plain or not: part 1's tree
-shows that, and typed events show what was delivered.
+since a key is always a string. A string a type delivers is `=VAL :`, however it was written. A
+value that `!any` delivers, or that nothing types, keeps its mark, as in part 1's tree: `=VAL "` if it
+wasn't plain (section 4.1).
 
 | Event | For | Its text |
 |---|---|---|
-| `=VAL :text` | a string: `!str`, `!any`, a literal, or a value nothing types | the string |
+| `=VAL :text` | a string: `!str`, a literal, or a plain value that `!any` or nothing types | the string |
+| `=VAL "text` | a value that `!any` or nothing types, not written plain | the string |
 | `=INT :n` | `!int` | the integer in base 10, with `-` if negative, no `+` and no leading zeros |
 | `=BIG :n` | `!bigint` | the same |
 | `=FLT :n` | `!float` | the binary64 value in the shortest digits that read back to it: `0.1`, `1e+23`, `-0.0`, `5e-324`. A harness reads it as binary64 and compares the bits, so the sign of zero counts |

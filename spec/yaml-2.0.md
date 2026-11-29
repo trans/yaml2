@@ -1115,7 +1115,8 @@ it can quote a string a `plain.` type would read as something else, or refuse on
 wouldn't help (part 2, section 13). A tool may change `"` for `'` or for a block. It keeps each
 value plain or not, unless it has the schema that types the document, the file's own or one it was
 given, and that schema reads the value the same either way: then it may quote a plain value, or
-drop quotes a value doesn't need. Where a value must change and the tool can't tell, or the schema
+drop quotes a value doesn't need. Under part 2's `!any` no type reads a value, so there a tool keeps
+it as written, as with no schema, since another schema may read that part later. Where a value must change and the tool can't tell, or the schema
 would read it differently, it refuses. So without a schema, `x: a, b` can't move into a flow
 collection, where `a, b` can't be plain, and a plain `!y` reached through a reference can't be
 written out in full (section 8.2). Under a schema that reads `x` as `!str`, it becomes
