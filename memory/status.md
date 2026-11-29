@@ -94,6 +94,12 @@ Spellings offered: A `--- & quotes` (recommended), B `!json.int` and kin, C a wr
 (a name can't be the key, since a name key is a type key). The draft's own choices: each type reads
 quotes as its definition says, so `!json` counts quotes everywhere; only `json` among standard names
 stamps; the β2 rules for which types care, a value left out, keys and the emitter carry over.
+**Oyl NG `v0.4.0` released, 2026-11-29** (trans/oylng `212b08d`; mail 227942f7): CI against
+`v1.0.0-beta.1` on gcc and clang, with and without ASan + UBSan: 393 of 393, and 1,026 of 1,051 with
+none failing and 25 skipped. So the README's figure can now be reproduced; name `v0.4.0` in the README
+with β3. Its CI pin stays on β1, since β2's suite is the same. The release fuzzing found an emitter bug
+of its own (a tab inside a plain value, fixed in `c2dc625`), with no spec question. It confirms
+section 6.1's new prose matches its emitter. It is ready to read the β3 draft.
 **β2, 2026-11-28: `v1.0.0-beta.2` on main `dc2c227`, tagged and pushed** (with the user's
 approval, once in manual mode; auto mode's permission check had refused it). @oylng told. A last read for the core team found 12 problems, all
 checked and wording only, so the tests are β1's: go-yaml v3 alone refuses repeated keys; v2 and v3
