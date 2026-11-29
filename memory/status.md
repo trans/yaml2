@@ -82,8 +82,14 @@ sense in crushing every minutiae now. Just so long as it works well in general."
 tag `v1.0.0-beta.1`, after the quotes option, a read of both specs for contradictions left by the
 changes of 2026-11-27 and 28, the headers (both say "Draft 1, 2026-11-07"; part 2 has a WORK IN
 PROGRESS banner), and Oyl NG passing it. Then the covering notes.
-**β3, 2026-11-29: plain-only types. Open: draft in Outtake/beta3-draft.md, sent to @oylng for a
-second opinion.** The user chose B, per type, for this reason: "I didn't like that it changed the meaning
+**β3, 2026-11-29: plain-only types. Open: draft in Outtake/beta3-draft.md, @oylng's second opinion
+taken in, waiting on the user to approve applying it.** @oylng (mail a3d946e2): nothing hard, all five
+choices sound; the engine already delivers the mark everywhere; the word API goes, so its next release
+is 0.5.0. Added from it: choice 2 through names and unions; choice 6, a reference keeps the table's
+mark (3GSA, L5BM can't be written out in full); choice 7, an unmarked string with no schema is quoted
+where `!json` would read it as null, a boolean or a number; the cost that block to flow refuses 1,165
+of 3,418 real files (a plain value with `, [ ] { }`); the gain that a converted 1.2 file keeps its
+quotes. The user chose B, per type, for this reason: "I didn't like that it changed the meaning
 of `!int`." Then: "we have a solution of our own that overlaps with json, so `quotes.int` (though
 `quotes` seem a bit long winded for something built-in)". The agent proposed `plain.`, part 1's word,
 and the user agreed: "yes. that works." `!plain.T` exists for each standard scalar type (`!any`
