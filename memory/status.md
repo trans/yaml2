@@ -1,6 +1,12 @@
 # Status
 
-*Updated 2026-11-29*
+*Updated 2026-11-30*
+
+**Next: Oyl first, then the letter (the user, 2026-11-30).** On @oylng's advice, the user will put Oyl
+(the 1.2 parser) in front of the YAML community before raising YAML 2.0 with the core team. Oyl is in
+a 72-hour clean fuzz run, reset when a few late issues surfaced; all but three issues in the past month
+were esoteric. The covering notes in Outtake/ wait until then. They open with Oyl ("I recently built
+Oyl", "I'll share more about" it), so once Oyl is out, check that wording and link its release.
 
 **Tags.** The user, 2026-11-24: "nothing should be released on an untagged commit". So a commit of
 main that a release (Oyl NG's, say) runs against gets an annotated tag, pushed with it. The user chose
