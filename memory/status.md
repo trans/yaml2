@@ -141,7 +141,9 @@ specs still β4, so Oyl NG's 0.5.1, with the tool fix, can pin the 1,080 tests. 
 its own CI ran against `v1.0.0-beta.4`, since the tag was pushed before ours, and the user there chose
 to leave it. Engine main `464c083`, the same code with CI's pin moved to `342d64d`, passed all four
 jobs against `v1.0.0-beta.4.1` (run 46329129950): 383 of 383, 1,055 of 1,080, 25 skipped; 2,068 of
-2,068 schema cases agree. In the README in main, not pushed, and the covering notes. Part 1: 59 examples and 383 tests pass (the 20 word tests gone, 10 new, 34 trees with
+2,068 schema cases agree. In the README in main `7e5eb31`, not pushed, and the covering notes. The user:
+"tell oylng to cut a 0.5.2 and be done with it" (2026-11-30); asked by mail, so the tag's own CI pins
+`v1.0.0-beta.4.1`. Then the README and covering notes name `v0.5.2`. Part 1: 59 examples and 383 tests pass (the 20 word tests gone, 10 new, 34 trees with
 `=VAL "`). Part 2: 78 examples and 1,020 edge cases; its suite 1,066, emitter marks agree. JSON
 measured again: `--- !json` 1,015 of 1,015 and 93 of 95; the schema with `!int` and kin 565 and 92.
 The user on tools, 2026-11-28: "if it has to be quoted, then you quote it. if you can't quote b/c it
